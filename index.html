@@ -7,540 +7,784 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=JetBrains+Mono:wght@400;600;700&family=Space+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
-  :root{
-    --paper:#f5f1e8; --ink:#1d1b22; --muted:#6b6672;
-    --console:#14141b; --console2:#1d1d27; --neon:#3dff9a; --neon-dim:#2a9d63;
-    --gold:#ffd23f; --gold-dim:#b8901a;
-    --bad:#ff4d5e; --mid:#ffb547; --good:#2ecc71; --radius:16px;
-  }
-  *{box-sizing:border-box;margin:0;padding:0}
-  body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--paper);color:var(--ink);
-    background-image:radial-gradient(#d9d2c3 1px,transparent 1px);background-size:22px 22px;min-height:100vh}
-  button{font-family:inherit;cursor:pointer}
-  .hidden{display:none!important}
-  .mono{font-family:'JetBrains Mono',monospace}
+:root{--paper:#f5f1e8;--ink:#1d1b22;--muted:#6b6672;--console:#14141b;--neon:#3dff9a;--neon-dim:#2a9d63;--gold:#ffd23f;--radius:16px;
+  --soz:#e0795b;--kom:#4f8fc0;--sou:#3f9e6e}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Space Grotesk',system-ui,sans-serif;background:var(--paper);color:var(--ink);
+  background-image:radial-gradient(#d9d2c3 1px,transparent 1px);background-size:22px 22px;min-height:100vh}
+button{font-family:inherit;cursor:pointer}
+.hidden{display:none!important}
+a{color:inherit}
 
-  /* ---------- Top bar ---------- */
-  header{position:sticky;top:0;z-index:20;background:var(--console);color:#fff;display:grid;grid-template-columns:1fr auto 1fr;
-    align-items:center;gap:12px;padding:8px 18px}
-  .logo{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--neon)}
-  .logo span{color:#fff;opacity:.5}
-  .scorebox{position:relative;display:flex;align-items:center;gap:10px;background:#000;border:2px solid var(--neon);border-radius:14px;padding:4px 16px;box-shadow:0 0 18px #3dff9a44}
-  .scorebox .lbl{font-size:11px;letter-spacing:1px;text-transform:uppercase;color:#bba;font-family:'JetBrains Mono',monospace;line-height:1.1}
-  .scorebox .amt{font-family:'JetBrains Mono',monospace;font-weight:700;font-size:26px;color:var(--neon);min-width:64px;text-align:right}
-  .scorebox.hit{animation:shake .5s}
-  @keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-6px)}40%{transform:translateX(5px)}60%{transform:translateX(-3px)}80%{transform:translateX(2px)}}
-  .months{display:flex;gap:6px;justify-content:flex-end;flex-wrap:wrap}
-  .mpill{font-family:'JetBrains Mono',monospace;font-size:12px;padding:3px 8px;border-radius:99px;background:#2c2c3a;color:#777}
-  .mpill.done{background:#173d2a;color:var(--neon)}
-  .mpill.now{background:var(--neon);color:#000;font-weight:700}
-  @media (max-width:760px){header{grid-template-columns:1fr auto}.logo{display:none}.months{grid-column:1/-1;justify-content:center;order:3}}
+/* Header / Timeline */
+header{position:sticky;top:0;z-index:20;background:var(--console);color:#fff;display:grid;grid-template-columns:1fr auto;gap:8px 18px;
+  padding:12px max(16px,calc((100vw - 1168px)/2))}
+.logo{font-family:'JetBrains Mono',monospace;font-weight:600;color:var(--neon);align-self:center;font-size:15px;white-space:nowrap}
+.logo span{color:#fff;opacity:.5}
+#semesterStatus{display:flex;align-items:baseline;gap:9px;justify-content:flex-end;flex-wrap:wrap;text-align:right;line-height:1.15}
+#semesterStatus .month-name{font-size:clamp(21px,2.4vw,30px);color:var(--neon);font-weight:700;letter-spacing:-.4px}
+#semesterStatus .season-label{font-size:13px;color:#d1d1df}
+.months{grid-column:1/-1;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:7px}
+.mpill{display:flex;align-items:center;justify-content:center;gap:6px;border:1px solid #474756;border-radius:8px;padding:8px 5px;color:#b9b9c9;background:#252530;
+  font-family:'JetBrains Mono',monospace;font-size:13px;white-space:nowrap}
+.mpill.done{background:#303340;color:#dedee8;border-color:#565a69}
+.mpill.now{background:var(--neon);color:#101a15;border-color:var(--neon);font-weight:700}
+.mpill .short-month{display:none}
+@media(max-width:760px){header{padding:9px 12px;grid-template-columns:1fr}.logo{display:none}#semesterStatus{justify-content:center;text-align:center}
+  .months{gap:4px}.mpill{font-size:12px;padding:6px 2px;gap:3px}.mpill .full-month{display:none}.mpill .short-month{display:inline}}
 
-  main{max-width:1200px;margin:0 auto;padding:22px 16px 60px}
-  .center{max-width:820px;margin:0 auto}
+main{max-width:1200px;margin:0 auto;padding:22px 16px 60px}
+.center{max-width:820px;margin:0 auto}
 
-  /* ---------- Intro ---------- */
-  .intro h1{font-size:clamp(34px,6vw,58px);line-height:1.02;margin:18px 0 10px}
-  .intro h1 em{font-style:normal;background:var(--console);color:var(--neon);padding:0 10px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85em}
-  .lead{font-size:19px;color:#3a3640;line-height:1.5}
-  .lead b{background:var(--gold);padding:0 4px}
-  .rules{display:grid;gap:12px;margin:22px 0 28px}
-  .rule{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--ink);border-radius:var(--radius);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
-  .rule .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--console);color:var(--neon);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:600}
-  .rule p{line-height:1.45}
-  .btn{background:var(--console);color:var(--neon);border:none;border-radius:12px;padding:15px 26px;font-size:18px;font-weight:700;
-    font-family:'JetBrains Mono',monospace;box-shadow:4px 4px 0 var(--neon-dim);transition:transform .1s,box-shadow .1s}
-  .btn:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--neon-dim)}
-  .btn:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--neon-dim)}
-  .btn.small{font-size:14px;padding:9px 14px}
-  .btn.ghost{background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);border:2px solid var(--ink)}
+/* Intro */
+.intro h1{font-size:clamp(34px,6vw,58px);line-height:1.02;margin:18px 0 12px}
+.intro h1 em{font-style:normal;background:var(--console);color:var(--neon);padding:0 10px;border-radius:8px;font-family:'JetBrains Mono',monospace;font-size:.85em}
+.lead{font-size:19px;color:#3a3640;line-height:1.5}
+.lead b{background:var(--gold);padding:0 4px}
+.rules{display:grid;gap:12px;margin:22px 0 26px}
+.rule{display:flex;gap:14px;align-items:flex-start;background:#fff;border:2px solid var(--ink);border-radius:var(--radius);padding:14px 16px;box-shadow:4px 4px 0 var(--ink)}
+.rule .n{flex:0 0 34px;height:34px;border-radius:50%;background:var(--console);color:var(--neon);display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-weight:600}
+.rule p{line-height:1.45}
+.btn{background:var(--console);color:var(--neon);border:none;border-radius:12px;padding:14px 24px;font-size:17px;font-weight:700;
+  font-family:'JetBrains Mono',monospace;box-shadow:4px 4px 0 var(--neon-dim);transition:transform .1s,box-shadow .1s}
+.btn:hover:not(:disabled){transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--neon-dim)}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.btn.small{font-size:14px;padding:9px 14px}
+.btn.ghost{background:#fff;color:var(--ink);box-shadow:3px 3px 0 var(--ink);border:2px solid var(--ink)}
+.linkbtn{font:inherit;border:0;background:transparent;text-decoration:underline;color:var(--muted);padding:10px 0}
+:focus-visible{outline:3px solid #8065e9;outline-offset:3px}
 
-  /* ---------- Game ---------- */
-  .game{display:grid;grid-template-columns:minmax(290px,350px) 1fr;gap:22px;align-items:start}
-  @media (max-width:880px){.game{grid-template-columns:1fr}.hide-sm{display:none!important}}
+/* Game layout */
+.game{display:grid;grid-template-columns:minmax(260px,320px) 1fr;gap:22px;align-items:start}
+@media(max-width:880px){.game{grid-template-columns:1fr}.hide-sm{display:none!important}}
+.profile{background:#fffdf7;border:2px solid var(--ink);border-radius:var(--radius);padding:18px;box-shadow:5px 5px 0 var(--ink);position:relative;overflow:hidden}
+.tape{position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(-2deg);width:90px;height:22px;background:#f7d774aa}
+.ph{display:flex;gap:14px;align-items:center}
+.avatar{width:88px;height:88px;flex:0 0 88px;border:2px solid var(--ink);border-radius:14px;background:#fff;transform:rotate(-2deg);overflow:hidden}
+.avatar svg{width:100%;height:100%;display:block}
+.pname{font-family:'Caveat',cursive;font-size:40px;line-height:.9}
+.pmeta{color:var(--muted);font-size:14px;margin-top:4px;line-height:1.35}
+.label{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:16px 0 6px}
+.chapterNow{font-size:16px;line-height:1.4}
+.log{display:flex;flex-direction:column;gap:5px;max-height:260px;overflow:auto}
+.logitem{font-size:13px;background:#fff;border:1.5px solid #d8d2c6;border-radius:10px;padding:6px 10px;animation:pop .35s}
+@keyframes pop{from{transform:scale(.95);opacity:0}to{transform:scale(1);opacity:1}}
+@media(max-width:600px){.profile{padding:12px}.avatar{width:58px;height:58px;flex-basis:58px}.pname{font-size:32px}}
 
-  .profile{background:#fffdf7;border:2px solid var(--ink);border-radius:var(--radius);padding:18px;box-shadow:5px 5px 0 var(--ink);position:relative;overflow:hidden}
-  .tape{position:absolute;top:-6px;left:50%;transform:translateX(-50%) rotate(-2deg);width:90px;height:22px;background:#f7d774aa}
-  .ph{display:flex;gap:14px;align-items:center}
-  .avatar{width:96px;height:96px;flex:0 0 96px;border:2px solid var(--ink);border-radius:14px;background:#fff;transform:rotate(-2deg);overflow:hidden}
-  .avatar svg{width:100%;height:100%;display:block}
-  .pname{font-family:'Caveat',cursive;font-size:40px;line-height:.9}
-  .pmeta{color:var(--muted);font-size:14px;margin-top:4px}
-  .label{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;color:var(--muted);font-weight:700;margin:14px 0 6px}
-  .quote{font-family:'Caveat',cursive;font-size:22px;line-height:1.15;color:#3a3640}
-  .meter{height:22px;border:2px solid var(--ink);border-radius:99px;background:#fff;overflow:hidden;position:relative}
-  .meter .fill{height:100%;background:linear-gradient(90deg,#ff4d5e,#ffb547 45%,#2ecc71);width:100%;transition:width .6s cubic-bezier(.2,.9,.3,1.2)}
-  .meter .val{position:absolute;inset:0;display:grid;place-items:center;font-family:'JetBrains Mono',monospace;font-size:12px;font-weight:700}
-  .leaks{display:flex;flex-direction:column;gap:5px}
-  .leak{font-size:12.5px;background:#fff0f1;border:1.5px solid #f5b8bf;color:#8a1f2c;border-radius:10px;padding:5px 9px;animation:pop .35s}
-  .leak.none{background:#eefaf2;border-color:#b5e6c6;color:#1e6b3c}
-  .log{display:flex;flex-direction:column;gap:5px;max-height:220px;overflow:auto}
-  .logitem{font-size:13px;background:#fff;border:1.5px solid #d8d2c6;border-radius:10px;padding:6px 10px;display:flex;justify-content:space-between;gap:8px;animation:pop .35s}
-  .pos{color:var(--good)} .neg{color:var(--bad)}
-  @keyframes pop{from{transform:scale(.92);opacity:0}to{transform:scale(1);opacity:1}}
-  .float{position:absolute;right:18px;top:80px;font-size:44px;font-weight:700;font-family:'JetBrains Mono',monospace;pointer-events:none;animation:floatUp 1.4s ease-out forwards}
-  @keyframes floatUp{0%{opacity:0;transform:translateY(10px) scale(.7)}15%{opacity:1;transform:translateY(0) scale(1.1)}100%{opacity:0;transform:translateY(-60px)}}
+.console{background:var(--console);color:#e8e8f0;border-radius:var(--radius);padding:20px;box-shadow:5px 5px 0 var(--neon-dim)}
+.chead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.chead h2{font-family:'JetBrains Mono',monospace;color:var(--neon);font-size:15px;font-weight:600}
+.chead small{color:#8d8da0;font-family:'JetBrains Mono',monospace;font-size:12px}
+@media(max-width:600px){.console{padding:12px}}
 
-  .console{background:var(--console);color:#e8e8f0;border-radius:var(--radius);padding:20px;box-shadow:5px 5px 0 var(--neon-dim)}
-  .chead{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:14px}
-  .chead h2{font-family:'JetBrains Mono',monospace;color:var(--neon);font-size:15px;font-weight:600}
-  .chead small{color:#8d8da0;font-family:'JetBrains Mono',monospace;font-size:12px}
-  .card{background:#fff;color:var(--ink);border-radius:14px;overflow:hidden;animation:pop .3s}
-  .card .img{height:104px;display:grid;place-items:center;font-size:56px;background:linear-gradient(135deg,#7fdcf2,#3dff9a)}
-  .card.event .img{background:linear-gradient(135deg,#ffd23f,#ff9f43)}
-  .card.event.bad .img{background:linear-gradient(135deg,#ff8a96,#ff4d5e)}
-  .card.event.good .img{background:linear-gradient(135deg,#9ff0c0,#2ecc71)}
-  .card .body{padding:14px 16px 16px}
-  .card .kicker{font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--muted);font-weight:600;letter-spacing:.5px;text-transform:uppercase}
-  .card h3{font-size:24px;margin:3px 0 8px}
-  .card p{line-height:1.5;font-size:16px;color:#3a3640}
-  .opts{display:grid;gap:10px;margin-top:14px}
-  .opt{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;color:var(--ink);border:2px solid #2c2c3a;border-radius:12px;padding:12px 14px;font-size:15.5px;font-weight:600;transition:transform .12s,box-shadow .12s,opacity .2s}
-  .opt:hover:not(:disabled){transform:translateX(4px);box-shadow:0 0 0 3px var(--neon)}
-  .opt:disabled{cursor:default;opacity:.35}
-  .opt.chosen{opacity:1!important;box-shadow:0 0 0 4px var(--neon)}
-  .opt .k{flex:0 0 30px;height:30px;border-radius:8px;background:var(--console);color:var(--neon);display:grid;place-items:center;font-family:'JetBrains Mono',monospace}
-  .opt .t{flex:1}
-  .opt .cost{font-family:'JetBrains Mono',monospace;font-size:11.5px;font-weight:600;background:#f1ede3;color:#555;border-radius:99px;padding:3px 8px;white-space:nowrap}
-  .reaction{margin-top:14px;min-height:54px;border:1.5px dashed #3a3a4a;border-radius:12px;padding:12px 14px;font-size:15px;color:#d9d9e4;display:flex;align-items:center;gap:12px;line-height:1.45}
-  .reaction .big{font-size:28px}
-  .reaction b.d{font-family:'JetBrains Mono',monospace;font-size:18px;white-space:nowrap}
-  .nextrow{margin-top:14px;display:flex;justify-content:flex-end}
-  .hint{margin-top:14px;font-size:12.5px;color:#8d8da0;font-family:'JetBrains Mono',monospace;line-height:1.5}
+/* Story page */
+.page{background:#fffdf7;color:var(--ink);border-radius:14px;overflow:hidden;animation:pop .3s}
+.page .body{padding:20px 22px 22px}
+.page .kicker{font-family:'JetBrains Mono',monospace;font-size:13px;color:#45414e;font-weight:700;letter-spacing:.5px;text-transform:uppercase}
+.page h3{font-size:26px;margin:4px 0 12px;line-height:1.15}
+.story p{line-height:1.6;font-size:16.5px;color:#2f2b35;margin:0 0 12px}
+.story p.bridge{font-style:italic;color:#5a5560;border-left:3px solid #d8cfbd;padding-left:12px}
+.say{display:flex;gap:10px;align-items:flex-start;margin:0 0 12px}
+.say .who{flex:0 0 auto;font-family:'Caveat',cursive;font-size:22px;line-height:1;padding-top:6px;min-width:44px}
+.say .bubble{background:#efe9dc;border-radius:4px 14px 14px 14px;padding:9px 13px;line-height:1.5;font-size:16px}
+.say.mia .who{color:#8b4fb3}.say.ben .who{color:#b5651d}.say.other .who{color:#5a6b7a}
+.question{font-weight:700;margin-top:4px}
+.page .deco{height:10px;background:repeating-linear-gradient(90deg,#7fdcf2 0 40px,#c5e0d0 40px 80px)}
+.page.interlude .deco{background:repeating-linear-gradient(90deg,#e8d3a8 0 40px,#f2e6c9 40px 80px)}
+.opts{display:grid;gap:10px;margin-top:16px}
+.opt{display:flex;gap:12px;align-items:center;text-align:left;background:#fff;color:var(--ink);border:2px solid #2c2c3a;border-radius:12px;padding:12px 14px;font-size:15.5px;font-weight:600;transition:transform .12s,box-shadow .12s}
+.opt:hover{transform:translateX(4px);box-shadow:0 0 0 3px #b9c3e6}
+.opt[aria-pressed="true"]{box-shadow:0 0 0 4px #7684ba;background:#f3f5fc}
+.opt .k{flex:0 0 30px;height:30px;border-radius:8px;background:var(--console);color:var(--neon);display:grid;place-items:center;font-family:'JetBrains Mono',monospace}
+.opt .t{flex:1;min-width:0;line-height:1.4}
+.nextrow{margin-top:16px;display:flex;justify-content:flex-end;gap:10px;flex-wrap:wrap}
+@media(max-width:600px){.page .body{padding:14px}.page h3{font-size:22px}.opt{padding:10px;gap:8px}}
 
-  /* ---------- Modal ---------- */
-  .modal{position:fixed;inset:0;background:#14141bcc;display:grid;place-items:center;z-index:50;padding:16px;animation:fade .25s}
-  @keyframes fade{from{opacity:0}to{opacity:1}}
-  .mbox{background:var(--paper);border:2px solid var(--ink);border-radius:20px;box-shadow:6px 6px 0 var(--neon-dim);max-width:560px;width:100%;padding:22px;animation:pop .3s;max-height:92vh;overflow:auto}
-  .mbox h2{font-size:22px;margin-bottom:6px}
-  .mbox p{color:#3a3640;line-height:1.45}
-  .mbox .opt{border-color:var(--ink)}
-  .mbox .opt.cur{box-shadow:0 0 0 3px var(--gold)}
+/* Forms */
+.eval-form{text-align:left;margin:20px 0;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:20px;box-shadow:4px 4px 0 var(--ink)}
+.eval-form h2{font-size:23px;margin-bottom:7px}
+.help{font-size:14px;color:var(--muted);line-height:1.5}
+.eval-form fieldset{border:0;border-bottom:1px solid #e0dcd5;padding:12px 0;margin:0 0 4px;min-width:0}
+.eval-form legend{font-weight:600;line-height:1.4;padding-top:8px}
+.scale{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin:9px 0 4px}
+.scale label{position:relative;display:flex;align-items:center;justify-content:center;min-height:44px;border:1px solid #aaa;border-radius:8px;cursor:pointer;background:#faf9f5}
+.scale input,.choice input{position:absolute;opacity:0;width:1px;height:1px}
+.scale label:has(input:checked),.choice label:has(input:checked){background:var(--console);color:var(--neon);border:2px solid var(--console);font-weight:700}
+.scale label:has(input:focus-visible),.choice label:has(input:focus-visible){outline:3px solid #8065e9;outline-offset:2px}
+.rlabels{display:flex;justify-content:space-between;font-size:12px;color:var(--muted);gap:10px}
+.choice{display:flex;flex-wrap:wrap;gap:8px;margin:9px 0 4px}
+.choice label{position:relative;padding:10px 14px;border:1px solid #aaa;border-radius:8px;cursor:pointer;background:#faf9f5}
+.eval-form select,.eval-form textarea{display:block;width:100%;font:inherit;border:1px solid #aaa;border-radius:8px;padding:11px;margin:8px 0 6px;background:#fff;color:var(--ink)}
+.eval-form textarea{min-height:110px;resize:vertical}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 18px}
+@media(max-width:640px){.grid2{grid-template-columns:1fr}}
+.consent{display:flex;gap:10px;align-items:flex-start;background:#f5f2ec;border-radius:10px;padding:12px;margin:14px 0 6px;line-height:1.45;font-size:14.5px}
+.consent input{margin-top:4px;width:18px;height:18px;flex:0 0 18px}
+.form-actions{display:flex;flex-wrap:wrap;gap:14px;margin-top:16px;align-items:center}
+.note{background:#fff7df;border:1.5px solid #e8cf86;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin:12px 0}
+.ok{background:#eaf7ef;border:1.5px solid #9fd5b3;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45;margin:12px 0}
+.err{color:#a11d2e;font-size:14px;margin-top:8px}
 
-  /* ---------- End ---------- */
-  .end h1{font-size:clamp(30px,5vw,46px);margin:8px 0 4px}
-  .hero{background:#000;border:3px solid var(--tier,#3dff9a);border-radius:20px;padding:22px;text-align:center;margin:14px 0 18px;box-shadow:0 0 30px #0004}
-  .hero .l{color:#bba;font-family:'JetBrains Mono',monospace;font-size:13px;letter-spacing:1px;text-transform:uppercase}
-  .hero .v{color:var(--tier,#3dff9a);font-family:'JetBrains Mono',monospace;font-size:clamp(54px,11vw,88px);font-weight:700;line-height:1.05}
-  .hero .v small{font-size:.35em;color:#888}
-  .hero .tn{color:#fff;font-size:24px;font-weight:700;margin-top:4px}
-  .hero .x{color:#c9c9d6;margin-top:6px;font-size:15.5px;line-height:1.45}
-  .scale{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:0 0 26px}
-  .tier{border:2px solid var(--ink);border-radius:12px;padding:8px;background:#fff;font-size:12.5px;text-align:center;opacity:.5}
-  .tier b{display:block;font-family:'JetBrains Mono',monospace;font-size:13px}
-  .tier.on{opacity:1;box-shadow:3px 3px 0 var(--ink);transform:translateY(-3px)}
-  @media (max-width:640px){.scale{grid-template-columns:1fr 1fr}}
-  h2.sec{margin:6px 0 10px}
-  .decs{display:grid;gap:10px;margin-bottom:26px}
-  .dec{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 14px;box-shadow:3px 3px 0 var(--ink)}
-  .dec .top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
-  .dec .tt{font-weight:700;font-size:16px}
-  .dec .tt small{display:block;font-weight:500;color:var(--muted);font-size:13px;font-family:'JetBrains Mono',monospace}
-  .dec .mine{font-size:14.5px;margin-top:6px;color:#3a3640}
-  .pen{font-family:'JetBrains Mono',monospace;font-weight:700;padding:3px 9px;border-radius:99px;white-space:nowrap;font-size:13px}
-  .pen.p0{background:#d8f5e3;color:#1e6b3c} .pen.pm{background:#ffefd1;color:#8a5a00} .pen.pb{background:#ffdfe2;color:#a11d2e}
-  .better{margin-top:8px;background:var(--console);color:#e8e8f0;border-radius:10px;padding:10px 12px;font-size:14px;line-height:1.45}
-  .better b{color:var(--neon)}
-  .dec .acts{margin-top:8px;display:flex;justify-content:flex-end}
-  .chain{display:grid;gap:10px;margin-bottom:26px}
-  .link{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:14px;padding:12px 14px}
-  .link .arrow{font-size:22px}
-  .link .from small,.link .to small{display:block;font-family:'JetBrains Mono',monospace;color:var(--muted);font-size:12px}
-  .link .to.bad{color:#a11d2e} .link .to.mid{color:#8a5a00} .link .to.good{color:#1e6b3c}
-  @media (max-width:640px){.link{grid-template-columns:1fr}.link .arrow{transform:rotate(90deg);justify-self:center}}
-  .leakbox{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px;margin-bottom:26px}
-  .leakbox .leaks{flex-direction:row;flex-wrap:wrap}
-  .lessons{display:grid;gap:12px;margin:14px 0 28px}
-  .lesson{background:var(--console);color:#e8e8f0;border-radius:14px;padding:16px 18px}
-  .lesson h3{color:var(--neon);font-family:'JetBrains Mono',monospace;font-size:15px;margin-bottom:6px}
-  .lesson p{line-height:1.5;font-size:15px}
+/* Debrief */
+.end h1{font-size:clamp(30px,5vw,46px);margin:8px 0 10px;line-height:1.1}
+.card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px;margin:14px 0 22px;box-shadow:4px 4px 0 var(--ink);line-height:1.5}
+.card h2{font-size:22px;margin-bottom:8px}
+.card ul{padding-left:22px;margin:10px 0}.card li{margin:7px 0}
+.bars{display:grid;gap:16px;margin:16px 0 10px}
+.bar .top{display:flex;justify-content:space-between;gap:10px;font-weight:700}
+.bar .top span{font-weight:500;color:var(--muted);font-size:14px}
+.bar .track{height:16px;border:2px solid var(--ink);border-radius:99px;background:#f4f1ea;overflow:hidden;margin-top:6px}
+.bar .fill{height:100%;border-radius:99px;transition:width 1s cubic-bezier(.2,.9,.3,1)}
+.bar p{font-size:13.5px;color:var(--muted);margin-top:4px}
+.neutral{font-size:13.5px;color:var(--muted)}
+.decs{display:grid;gap:12px}
+.dec{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:14px;box-shadow:3px 3px 0 var(--ink)}
+.dec .tt{font-weight:700;font-size:16px}
+.dec .tt small{font-weight:500;color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:12.5px;margin-left:6px}
+.dec .mine{margin:6px 0;color:#3a3640}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.chip{font-size:12.5px;font-family:'JetBrains Mono',monospace;border-radius:99px;padding:3px 9px;border:1.5px solid #ccc;background:#faf9f5;white-space:nowrap}
+.chip.plus{border-color:#9fd5b3;background:#eaf7ef}.chip.minus{border-color:#f0b9bf;background:#fdeef0}
+.refl{background:var(--console);color:#e8e8f0;border-radius:10px;padding:10px 12px;font-size:14.5px;line-height:1.5;margin-top:6px}
+details{margin-top:8px}summary{cursor:pointer;color:#45414e;font-weight:600;font-size:14.5px}
+.alt{border-top:1px solid #e6e1d6;padding-top:8px;margin-top:8px;font-size:14.5px;line-height:1.45}
+.lesson{background:var(--console);color:#e8e8f0;border-radius:14px;padding:16px 18px;margin:10px 0}
+.lesson h3{color:var(--neon);font-size:16px;margin-bottom:6px}
+.lesson p{line-height:1.5;font-size:15px}
+.sec{margin:26px 0 10px;font-size:24px}
 </style>
 </head>
 <body>
-
 <header>
-  <div class="logo">&gt; souveränität.check<span>_ws26</span></div>
-  <div class="scorebox" id="scoreBox">
-    <div class="lbl">Souveränitäts-<br>score</div>
-    <div class="amt" id="sScore">100</div>
-  </div>
-  <div class="months" id="months"></div>
+  <div class="logo">&gt; swipe &amp; decide<span>_ws26</span></div>
+  <div id="semesterStatus" aria-live="polite"></div>
+  <nav class="months" id="months" aria-label="Semesterverlauf"></nav>
 </header>
-
 <main>
-  <!-- ===================== INTRO ===================== -->
-  <section id="intro" class="center intro">
-    <h1>Swipe &amp; Decide: <em>Dein erstes Semester</em></h1>
-    <p class="lead">Du bist <b>Alex, 19</b>. Abi geschafft, neue Stadt, erstes Semester. Wohnung, Uni-Login, Lern-Apps, Gruppenchats: Alles läuft digital, und alles muss <i>schnell</i> gehen. <b>Dein Ziel: das Semester schaffen, ohne die Kontrolle über deine Daten und Inhalte zu verlieren.</b></p>
-
-    <div class="rules">
-      <div class="rule"><div class="n">1</div><p><b>Du startest mit 100 Souveränitätspunkten.</b> In 10 Situationen von September bis Dezember wählst du jeweils 1 von 3 Optionen. Jede Entscheidung kann bis zu <b>10 Punkte</b> kosten.</p></div>
-      <div class="rule"><div class="n">2</div><p><b>Die souveräne Option ist nie gratis.</b> Sie kostet Zeit, Nerven oder Bequemlichkeit. Achte auf die Hinweise ⏱ und ⚡.</p></div>
-      <div class="rule"><div class="n">3</div><p><b>Komplett verweigern ist auch nicht souverän.</b> Wer sich überall raushält, verliert ebenfalls Handlungsspielraum.</p></div>
-      <div class="rule"><div class="n">4</div><p><b>Manche Entscheidungen holen dich ein.</b> Im Januar und Februar zeigt sich, was deine Entscheidungen von früher bewirken. Am Ende siehst du deinen Score und was du hättest besser machen können.</p></div>
-    </div>
-    <button class="btn" id="startBtn">▶ Semester starten</button>
-    <p class="mono" id="recordLine" style="color:var(--muted);margin-top:14px;font-size:13px"></p>
-  </section>
-
-  <!-- ===================== GAME ===================== -->
+  <section id="intro" class="center intro"></section>
   <section id="game" class="hidden">
     <div class="game">
-      <div class="profile" id="profile">
+      <aside class="profile">
         <div class="tape"></div>
-        <div class="ph">
-          <div class="avatar" id="pAvatar"></div>
-          <div><div class="pname">Alex</div><div class="pmeta">19 Jahre · Erstsemester · neu in der Stadt</div></div>
-        </div>
-        <div class="label">Sagt über sich</div>
-        <div class="quote">„Hauptsache, es funktioniert schnell. Ich hab gerade echt genug anderes um die Ohren.“</div>
-
-        <div class="label">Digitale Souveränität</div>
-        <div class="meter"><div class="fill" id="mFill"></div><div class="val" id="mVal">100</div></div>
-
-        <div class="label">Wo deine Daten jetzt liegen</div>
-        <div class="leaks" id="leaks"><div class="leak none">Noch nirgends. Alles unter Kontrolle.</div></div>
-
-        <div class="label hide-sm">Verlauf</div>
+        <div class="ph"><div class="avatar" id="pAvatar" aria-hidden="true"></div>
+          <div><div class="pname">Alex</div><div class="pmeta" id="pMeta"></div></div></div>
+        <div class="label">Gerade im Semester</div>
+        <div class="chapterNow" id="chapter"></div>
+        <div class="label hide-sm">Dein Semester bisher</div>
         <div class="log hide-sm" id="log"></div>
-      </div>
-
+      </aside>
       <div class="console">
-        <div class="chead"><h2 id="cTitle">&gt; entscheidung.treffen()</h2><small id="roundInfo"></small></div>
+        <div class="chead"><h2>&gt; dein.semester()</h2><small id="roundInfo"></small></div>
         <div id="stage"></div>
-        <div class="hint" id="hint"></div>
       </div>
     </div>
   </section>
-
-  <section id="end" class="hidden center end"></section>
+  <section id="debrief" class="hidden center end"></section>
+  <section id="survey" class="hidden center end"></section>
+  <section id="thanks" class="hidden center end"></section>
 </main>
 
-<div class="modal hidden" id="modal"><div class="mbox" id="mbox"></div></div>
-
+<script src="config.js"></script>
 <script>
+'use strict';
 /* =========================================================================
-   INHALTE
-   Jede Option: label, cost (Hinweis auf Aufwand), pen (Punktabzug 0–10),
-   fb (unmittelbare Konsequenz), leak (wo Daten landen), flag (für spätere Events).
-   Die erste Option mit pen 0 gilt als „souveräne“ Musterlösung.
+   Konfiguration & Grundfunktionen
    ========================================================================= */
-const MONTHS=['September','Oktober','November','Dezember','Januar','Februar'];
-
-const SCEN=[
- {id:1,month:'September',emoji:'🏠',title:'Die Wohnungssuche',
-  text:'Du brauchst dringend ein WG-Zimmer. Auf dem Portal „WG-Finder“ poppt ein Cookie-Banner auf. Es ist 23 Uhr, und dein Traumzimmer wurde vor 5 Minuten eingestellt.',
-  best:'Tracking- und Marketing-Cookies abwählen und Social Logins vermeiden. Die verknüpfen dein Surfverhalten mit deinem Google- oder Meta-Profil.',
-  opts:[
-   {label:'„Alle akzeptieren“ und los',cost:'⚡ sofort',pen:10,fb:'Zimmer angefragt. Nebenbei verfolgen jetzt 140 Werbepartner, was du im Netz machst.',leak:['WG-Finder + 140 Werbepartner: dein Surfprofil']},
-   {label:'„Ablehnen“, dann „Mit Google anmelden“',cost:'⚡ schnell',pen:5,fb:'Kein Cookie-Tracking. Dafür weiß Google jetzt, dass und wo du eine Wohnung suchst.',leak:['Google: Wohnungssuche verknüpft']},
-   {label:'„Einstellungen“ → nur notwendige Cookies, Konto mit E-Mail anlegen',cost:'⏱ 3 Min. länger',pen:0,fb:'Etwas umständlich, aber deine Anfrage geht trotzdem rechtzeitig raus.',leak:[]},
-  ]},
- {id:2,month:'Oktober',emoji:'🎉',title:'Die Ersti-Party',
-  text:'Tickets gibt es nur über ein externes Formular. Abgefragt werden Klarname, Handynummer, Instagram-Handle und Geburtsdatum. Alle aus deinem Studiengang gehen hin.',
-  best:'Datensparsamkeit: nur angeben, was für den Zweck wirklich nötig ist. Ein Blick ins Impressum zeigt, wer die Daten bekommt.',
-  opts:[
-   {label:'Alles ausfüllen, Hauptsache Ticket',cost:'⚡ sofort',pen:10,fb:'Ticket da. Zwei Wochen später bekommst du SMS-Werbung von einem Lieferdienst, den du nie benutzt hast.',leak:['Event-Agentur: Name, Nummer, Instagram, Geburtsdatum']},
-   {label:'Nur die Pflichtfelder, Instagram weglassen',cost:'⚡ schnell',pen:4,fb:'Schon besser. Name und Nummer liegen trotzdem bei einem Anbieter, den du nicht kennst.',leak:['Event-Agentur: Name, Handynummer']},
-   {label:'Impressum checken, nur Name + E-Mail angeben, Rest an der Abendkasse',cost:'⏱ 5 Min. Recherche',pen:0,fb:'Das Formular gehört einer Eventagentur, nicht der Fachschaft. Du gibst nur das Nötigste an und feierst trotzdem.',leak:[]},
-  ]},
- {id:3,month:'Oktober',emoji:'🔑',title:'Der erste Uni-Login',
-  text:'Die Lernplattform deines Moduls bietet groß „Mit Google fortfahren“ an. Daneben steht klein „Konto erstellen“.',
-  best:'Konten trennen und für jeden Dienst ein eigenes Passwort mit 2FA nutzen. Dann trifft ein Leak oder eine Sperre nicht alles gleichzeitig.',
-  opts:[
-   {label:'Mit dem privaten Google-Konto verknüpfen',cost:'⚡ 1 Klick',pen:10,fb:'Bequem. Wird dein Google-Konto gesperrt oder gehackt, ist auch der Uni-Zugang weg.',leak:['Google: Lernplattform verknüpft']},
-   {label:'Konto mit Uni-Mail, aber dein übliches Passwort',cost:'⚡ schnell',pen:5,fb:'Getrennte Konten, gut. Nur nutzt du dasselbe Passwort auch beim Online-Shop, der letztes Jahr geleakt wurde.',leak:[]},
-   {label:'Konto mit Uni-Mail, Passwort aus dem Passwort-Manager, 2FA an',cost:'⏱ 10 Min. Einrichtung',pen:0,fb:'Einmal eingerichtet, läuft es. Ein Leak irgendwo anders reißt deinen Uni-Zugang nicht mehr mit.',leak:[]},
-  ]},
- {id:4,month:'Oktober',emoji:'🧠',title:'Die kostenlose Lern-App',
-  text:'Für Karteikarten empfehlen alle „FlashMaster“: kostenlos, hübsch und ohne Anmeldung sofort startklar. Eine Alternative mit Export-Funktion bräuchte 15 Minuten Einrichtung.',
-  best:'Vor dem Start prüfen, wie man wieder rauskommt. Ohne Export in ein offenes Format sitzt du im Lock-in.',
-  opts:[
-   {label:'FlashMaster sofort nutzen',cost:'⚡ sofort',pen:10,flag:'noExport',fb:'Läuft super. Ob du deine Karten je wieder rausbekommst? Keine Ahnung.',leak:['FlashMaster: alle Lernkarten (kein Export)']},
-   {label:'FlashMaster nutzen und „später mal exportieren“',cost:'⚡ sofort',pen:5,flag:'noExport',fb:'Guter Vorsatz. Deine To-do-Liste ist allerdings schon ziemlich lang …',leak:['FlashMaster: alle Lernkarten (kein Export)']},
-   {label:'Vorher prüfen, ob ein Export in ein offenes Format möglich ist, dann wählen',cost:'⏱ 15 Min.',pen:0,flag:'export',fb:'FlashMaster hat keinen Export. Du nimmst eine App, die deine Karten als Datei speichert.',leak:[]},
-  ]},
- {id:5,month:'Oktober',emoji:'💬',title:'Die Semester-WhatsApp-Gruppe',
-  text:'Die Gruppe deines Studiengangs hat 280 Mitglieder. Dort laufen Infos zu Tutorien, Klausuren und Partys. Deine Handynummer und dein Profilbild wären für alle sichtbar.',
-  best:'Souveränität heißt bewusst teilnehmen, nicht verzichten. Wer sich komplett ausklinkt, verliert ebenfalls Handlungsspielraum.',
-  opts:[
-   {label:'Beitreten, Einstellungen bleiben, wie sie sind',cost:'⚡ sofort',pen:10,fb:'Am nächsten Tag schreibt dir ein Fremder privat: „Hey, du bist doch Alex aus der Gruppe? Cooles Profilbild 😏“',leak:['280 Fremde: Handynummer + Profilbild']},
-   {label:'Gar nicht beitreten, da mach ich nicht mit',cost:'🛡️ maximal sicher',pen:5,fb:'Deine Daten sind sicher, aber die Raumänderung fürs Tutorium bekommst du nicht mit. Du sitzt allein im falschen Hörsaal.',leak:[]},
-   {label:'Beitreten, Profilbild & Info auf „Meine Kontakte“ stellen, Signal-Gruppe vorschlagen',cost:'⏱ 3 Min.',pen:0,fb:'Du bist dabei, ohne dass dich jeder sieht. Fünf Leute ziehen mit in die Signal-Gruppe.',leak:['Gruppenmitglieder: nur deine Handynummer']},
-  ]},
- {id:6,month:'November',emoji:'📝',title:'Das Gruppenreferat',
-  text:'Mit Mia und Ben bereitest du ein Referat vor. Ihr braucht ein gemeinsames Dokument. Ben meint: „Schick einfach den Link in die Gruppe.“',
-  best:'Zugriff an Personen knüpfen, nicht an einen Link. Uni-Dienste nutzen, wenn es sie gibt.',
-  opts:[
-   {label:'„Jeder mit dem Link kann bearbeiten“',cost:'⚡ 1 Sekunde',pen:10,flag:'openLink',fb:'Fertig. Wer den Link hat, ist drin, egal wer das ist.',leak:['Unbekannt: jeder, der den Link hat']},
-   {label:'Word-Dateien per Mail hin und her schicken',cost:'🛡️ sicher, aber mühsam',pen:4,flag:'mail',fb:'Kein fremder Zugriff. Nach einer Woche gibt es „Referat_final_v7_WIRKLICH_final.docx“.',leak:[]},
-   {label:'Gezielt für Mia und Ben freigeben, über die Uni-Cloud',cost:'⏱ 3 Min.',pen:0,flag:'targeted',fb:'Nur ihr drei habt Zugriff, und die Daten liegen auf Servern der Uni.',leak:[]},
-  ]},
- {id:7,month:'November',emoji:'📄',title:'Die Scanner-App',
-  text:'Für deinen Nebenjob musst du die Immatrikulationsbescheinigung einscannen. Die erste App im Store will Zugriff auf alle Fotos, deine Kontakte und deinen Standort.',
-  best:'Apps nur die Berechtigungen geben, die ihre Funktion wirklich braucht. Oft gibt es die Lösung schon auf dem eigenen Gerät.',
-  opts:[
-   {label:'Alles erlauben',cost:'⚡ sofort',pen:10,fb:'Scan klappt. Nebenbei lädt die App dein komplettes Adressbuch auf ihre Server.',leak:['Scanner-App: Fotos, Kontakte, Standort']},
-   {label:'Erlauben und die Rechte danach wieder entziehen',cost:'⚡ schnell',pen:5,fb:'Gute Idee, aber in der Zwischenzeit wurden deine Kontakte schon synchronisiert.',leak:['Scanner-App: deine Kontakte']},
-   {label:'Den eingebauten Scanner nutzen (Notizen- / Dateien-App)',cost:'⏱ 1 Min. suchen',pen:0,fb:'Der Scanner war schon auf deinem Handy. Keine neue App, keine neuen Rechte.',leak:[]},
-  ]},
- {id:8,month:'November',emoji:'☁️',title:'Die Datensicherung',
-  text:'Deine Vorlesungsfolien und das Referat liegen komplett in der Cloud. Auf deinem Laptop wäre genug Platz, aber das Einrichten nervt.',
-  best:'Wichtige Daten nicht nur an einem Ort haben (3-2-1-Regel). Für die Uni reicht schon eine Kopie, die nicht vom Internet abhängt.',
-  opts:[
-   {label:'Nur online, die Cloud passt schon auf',cost:'⚡ nichts zu tun',pen:10,flag:'onlineOnly',fb:'Funktioniert, solange du Internet hast.',leak:['Cloud-Anbieter: einzige Kopie deiner Unterlagen']},
-   {label:'Wichtige Ordner offline verfügbar machen',cost:'⏱ 3 Min.',pen:4,flag:'offline',fb:'Die wichtigsten Dateien liegen jetzt auch auf deinem Laptop.',leak:[]},
-   {label:'Offline-Sync plus eine zusätzliche Kopie auf einem USB-Stick',cost:'⏱ 15 Min.',pen:0,flag:'backup',fb:'Doppelt gesichert. Egal was passiert, eine Kopie hast du immer.',leak:[]},
-  ]},
- {id:9,month:'Dezember',emoji:'📶',title:'Das Mensa-WLAN',
-  text:'In der Mensa gibt es zwei Netze: „eduroam“ und „FREE_Campus_WiFi“. Das offene ist schneller, und du musst noch schnell deine Hausaufgabe in Moodle hochladen.',
-  best:'Offene Hotspots können gefälscht sein (Evil Twin). Logins nur über verschlüsselte, geprüfte Netze, an der Uni also eduroam.',
-  opts:[
-   {label:'FREE_Campus_WiFi und in Moodle einloggen',cost:'⚡ sofort',pen:10,fb:'Upload geklappt. Wer den Hotspot betreibt, weißt du nicht, und es könnte ein gefälschter sein.',leak:['Unbekannter Hotspot: dein Datenverkehr + Login']},
-   {label:'Offenes WLAN, aber nur YouTube, Moodle später zu Hause',cost:'⚡ schnell',pen:4,fb:'Kein Login im offenen Netz, gut. Dafür ist deine Abgabe jetzt knapp.',leak:[]},
-   {label:'eduroam einmal richtig mit dem Uni-Zertifikat einrichten',cost:'⏱ 10 Min.',pen:0,fb:'Etwas Fummelei mit der Anleitung der Uni. Danach verbindet sich dein Handy automatisch, sogar an anderen Unis.',leak:[]},
-  ]},
- {id:10,month:'Dezember',emoji:'💻',title:'Das Rabatt-Portal',
-  text:'Ein Portal bietet 15 % Studentenrabatt auf einen Laptop. Zur Verifizierung sollst du deine Uni-Zugangsdaten eingeben. Der Haken „Daten mit Partnern teilen“ ist schon gesetzt.',
-  best:'Uni-Zugangsdaten nie bei Drittanbietern eingeben. Vorausgefüllte Häkchen sind laut DSGVO keine gültige Einwilligung.',
-  opts:[
-   {label:'Uni-Login eingeben, Haken drin lassen',cost:'⚡ sofort',pen:10,fb:'Rabatt gesichert. Ein Fremdanbieter kennt jetzt dein Uni-Passwort und gibt deine Daten an Partner weiter.',leak:['Rabatt-Portal: dein Uni-Passwort','Werbepartner: dein Kaufinteresse']},
-   {label:'Haken entfernen, Uni-Login eingeben',cost:'⚡ schnell',pen:5,fb:'Keine Weitergabe an Partner. Dein Uni-Passwort liegt trotzdem bei einem Fremden.',leak:['Rabatt-Portal: dein Uni-Passwort']},
-   {label:'Haken entfernen, Bescheinigung mit geschwärzter Matrikelnummer hochladen',cost:'⏱ 5 Min.',pen:0,fb:'Verifiziert, ohne Passwort, und den Rabatt bekommst du trotzdem.',leak:[]},
-  ]},
-];
-
-/* Verzögerte Konsequenzen: kosten keine Punkte, zeigen aber, was frühere Entscheidungen bewirken. */
-const EVENTS=[
- {id:'zug',month:'Januar',emoji:'🚆',title:'Kein Internet im Zug',from:8,res:{
-   onlineOnly:{tone:'bad',short:'2 Stunden nicht arbeiten können',text:'Funkloch auf der Heimfahrt. Deine Unterlagen liegen nur in der Cloud: zwei Stunden Zugfahrt und keine Zeile am Referat.'},
-   offline:{tone:'good',short:'offline weitergearbeitet',text:'Funkloch? Egal. Deine wichtigen Ordner sind offline verfügbar, du arbeitest einfach weiter.'},
-   backup:{tone:'good',short:'offline weitergearbeitet',text:'Funkloch? Egal. Du arbeitest offline weiter, und auf dem USB-Stick liegt noch eine Sicherheitskopie.'}}},
- {id:'paywall',month:'Januar',emoji:'💸',title:'Die Lern-App kostet plötzlich Geld',from:4,res:{
-   noExport:{tone:'bad',short:'7,99 €/Monat oder 180 Karten abtippen',text:'FlashMaster verlangt ab sofort 7,99 € im Monat, sonst sind deine 180 Karteikarten gesperrt. Zwei Wochen vor der Klausur: Zahlen oder alles abtippen?'},
-   export:{tone:'good',short:'kostenlos weitergelernt',text:'Deine Kommilitonen fluchen, weil FlashMaster jetzt 7,99 € im Monat kostet. Deine Karten liegen als Datei auf deinem Laptop, und du lernst einfach weiter.'}}},
- {id:'link',month:'Februar',emoji:'⚠️',title:'Chaos kurz vor der Abgabe',from:6,res:{
-   openLink:{tone:'bad',short:'Fremde haben Folien gelöscht',text:'Ben hat den Link an seinen Mitbewohner weitergeleitet, und der hat ihn in einem Discord gepostet. Eine Nacht vor der Abgabe sind Folien gelöscht. Ihr baut alles mühsam aus dem Versionsverlauf zurück.'},
-   mail:{tone:'mid',short:'2 Stunden Versionen zusammenführen',text:'Kein fremder Zugriff, aber drei verschiedene „finale“ Versionen. Ihr braucht zwei Stunden, um alles zusammenzuführen.'},
-   targeted:{tone:'good',short:'pünktlich abgegeben',text:'Ben wollte den Link weiterleiten, aber ohne Freigabe kommt sein Mitbewohner nicht rein. Abgabe pünktlich, ohne Drama.'}}},
-];
-
-const TIERS=[
- {min:80,name:'Digital souverän',emoji:'🟢',color:'#2ecc71',text:'Du nutzt digitale Dienste bewusst und behältst die Kontrolle, ohne dich vom Studium abzukoppeln.'},
- {min:60,name:'Auf gutem Weg',emoji:'🟡',color:'#f1c40f',text:'Meist bewusst entschieden, aber an ein paar Stellen sind unbemerkt Abhängigkeiten entstanden.'},
- {min:40,name:'Teilweise fremdbestimmt',emoji:'🟠',color:'#ff9f43',text:'Bequemlichkeit hat oft gewonnen. Anbieter entscheiden jetzt an mehreren Stellen mit.'},
- {min:20,name:'Stark abhängig',emoji:'🔴',color:'#ff4d5e',text:'Deine Daten und Inhalte liegen größtenteils in fremden Händen, und du merkst es erst, wenn etwas schiefgeht.'},
- {min:0,name:'Datenfreiwild',emoji:'⚫',color:'#b07cff',text:'Kaum noch Kontrolle über deine digitale Uni-Welt. Gute Nachricht: Jede einzelne Entscheidung lässt sich ändern.'},
-];
-
-const STEPS=[...SCEN.map(s=>({type:'s',s})),...EVENTS.map(e=>({type:'e',e}))];
-const DELAY=window.__FAST?0:250;
+const CFG = Object.assign({endpoint:'',publicKey:'',studyId:'swipe-decide',surveyBeforeDebrief:false}, window.SD_CONFIG||{});
+const VERSION = 'swipe-decide-v3';
+const TEST = new URLSearchParams(location.search).has('test');   // ?test=1 markiert Datensätze als Test
+const EVAL_READY = !!(CFG.endpoint && CFG.publicKey && globalThis.crypto && crypto.subtle);
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const shuffle = a => { a=[...a]; for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]} return a; };
+const store = {
+  get(k,d){ try{ const v=localStorage.getItem(k); return v==null?d:JSON.parse(v); }catch{ return d; } },
+  set(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch{} }
+};
+let G = null;
+/** Geschlechtsabhängige Formulierung: weiblich / männlich / neutral */
+const g = (w,m,n) => G && G.gender==='w' ? w : G && G.gender==='m' ? m : n;
 
 /* =========================================================================
-   HELFER
+   Geschichte: Szenen (Entscheidungen) und Zwischenspiele
+   Jede Option hat Wirkungen auf drei Dimensionen: [Soziales, Komfort, Souveränität]
+   im Bereich -2..+2. Die Summen sind bewusst ähnlich – es gibt keine „richtige“ Wahl,
+   nur unterschiedliche Prioritäten. Während des Spiels wird nichts davon angezeigt.
    ========================================================================= */
-const $=id=>document.getElementById(id);
-const shuffle=a=>{a=[...a];for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;};
-const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
-const store={get(k){try{return localStorage.getItem(k)}catch(e){return null}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
-const scen=id=>SCEN.find(s=>s.id===id);
-const bestOpt=s=>s.opts.find(o=>o.pen===0);
-const tierOf=sc=>TIERS.find(t=>sc>=t.min);
-const penCls=p=>p===0?'p0':p<10?'pm':'pb';
-const q=l=>l.startsWith('„')?esc(l):`„${esc(l)}“`;
-const penTxt=p=>p===0?'±0':'−'+p;
+const DIMS = [
+  {key:'soz', name:'Soziales',  color:'var(--soz)', desc:'Anschluss, Austausch und Zusammenarbeit im Team'},
+  {key:'kom', name:'Komfort',   color:'var(--kom)', desc:'Zeit, Aufwand und Bequemlichkeit im Alltag'},
+  {key:'sou', name:'Digitale Souveränität', color:'var(--sou)', desc:'Kontrolle über Daten, Zugänge und Wahlmöglichkeiten'}
+];
 
-/* Handgezeichneter Avatar (SVG + Wackel-Filter) */
-function avatarSVG(l,id){
-  const s='#1d1b22';let front='',x='';
-  front=`<path d="M35 52 Q34 22 60 23 Q86 22 85 52 Q80 36 60 37 Q41 36 35 52 Z" fill="${l.hair}" stroke="${s}" stroke-width="2.5"/>`;
-  x+=`<circle cx="51" cy="57" r="2.8" fill="${s}"/><circle cx="69" cy="57" r="2.8" fill="${s}"/><circle cx="45" cy="66" r="4" fill="#ff7a8a" opacity=".45"/><circle cx="75" cy="66" r="4" fill="#ff7a8a" opacity=".45"/><path d="M51 70 Q60 77 69 70" fill="none" stroke="${s}" stroke-width="2.5" stroke-linecap="round"/>`;
-  // Kopfhörer um den Hals + Rucksackgurte: Ersti-Look
-  x+=`<path d="M40 86 Q60 100 80 86" fill="none" stroke="${s}" stroke-width="5" stroke-linecap="round"/><path d="M34 98 L40 122 M86 98 L80 122" stroke="#34495e" stroke-width="6"/>`;
-  return `<svg viewBox="0 0 120 120" xmlns="http://www.w3.org/2000/svg"><defs><filter id="wob${id}"><feTurbulence type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="${id*7+3}"/><feDisplacementMap in="SourceGraphic" scale="3.5"/></filter></defs>
-  <rect width="120" height="120" fill="${l.bg}"/><g filter="url(#wob${id})"><path d="M18 122 Q18 88 60 86 Q102 88 102 122 Z" fill="${l.shirt}" stroke="${s}" stroke-width="2.5"/><rect x="52" y="74" width="16" height="16" fill="${l.skin}" stroke="${s}" stroke-width="2.5"/><ellipse cx="60" cy="55" rx="24" ry="27" fill="${l.skin}" stroke="${s}" stroke-width="2.5"/>${front}${x}</g></svg>`;
+const S = [
+{ id:1, month:'September', chapter:'Ankommen in Braunschweig', title:'Wo wollt ihr euch abstimmen?',
+  text:c=>[
+    'Am Montag beginnt die Ersti-Woche, und ihr wollt zusammen hingehen. Ben ist schon in der Jahrgangsgruppe auf WhatsApp – über 300 Leute, im Minutentakt neue Nachrichten.',
+    ['Ben','Kommt einfach rein, da steht alles drin: Kneipentour, Raumänderungen, Altklausuren.'],
+    ['Mia','Ich hab gar kein WhatsApp. Nur Signal – alte Gewohnheit, sorry.'],
+    {q:'Wie organisiert ihr euch?'}],
+  opts:[
+    {label:'Der Jahrgangsgruppe beitreten – da bekommst du alles mit', dims:[2,1,-2],
+     refl:'Große Gruppen sind ein echter Informationsvorsprung und machen Kontakte leicht. Dafür ist deine Handynummer für Hunderte Fremde sichtbar, und Mia bleibt außen vor.'},
+    {label:'Signal installieren und mit Mia und Ben eine Dreiergruppe starten', dims:[-1,0,2],
+     refl:'Ein datensparsamer Messenger und ein kleiner Kreis. Jahrgangsinfos kommen aber nur noch über Ben bei euch an – und du pflegst eine App mehr.'},
+    {label:'Einen WhatsApp-Dreierchat aufmachen und Mia überreden, es doch zu installieren', dims:[1,2,-2],
+     refl:'Bequem für dich und Ben – Mia gibt dafür ihre eigene Entscheidung auf. So wirken Netzwerkeffekte: Je mehr Leute einen Dienst nutzen, desto schwerer wird es, ihn nicht zu nutzen.'}]},
+
+{ id:2, month:'Oktober', chapter:'Das erste Tutorium', title:'Euer erstes Projekt',
+  text:c=>[
+    {bridge:['Die Ersti-Woche war ein Rausch: Kneipentour, Campus-Rallye – und in der Jahrgangsgruppe warten über 400 ungelesene Nachrichten.',
+             'Die Ersti-Woche war ein Rausch. In eurer Signal-Gruppe plant ihr jeden Tag, Ben leitet die wichtigsten Infos aus der großen Gruppe weiter.',
+             'Die Ersti-Woche war ein Rausch. Mia hat WhatsApp dann doch installiert – „nur für euch“, wie sie betont.'][c[1]]},
+    'Am ersten Vorlesungstag irrst du zwanzig Minuten durch das Altgebäude, bis du den Seminarraum findest. Genau daraus wird eure Projektidee im Tutorium: ein digitaler Campus-Guide für Erstis, den ihr im Februar präsentiert.',
+    ['Ben','Wir brauchen ein Board für die Aufgaben. TaskHive ist super, das nutzen in meinem Nebenjob alle.'],
+    'Auf der Startseite von TaskHive leuchtet ein großer Button: „Weiter mit Google“.',
+    {q:'Wie startet ihr?'}],
+  opts:[
+    {label:'„Weiter mit Google“ – zwei Klicks und ihr könnt loslegen', dims:[1,2,-2],
+     refl:'Single Sign-on spart Passwörter und Zeit. Gleichzeitig hängt dein Zugang an einem einzigen Konto – und der Anbieter erfährt, welche Dienste du nutzt.'},
+    {label:'TaskHive nutzen, aber ein eigenes Konto mit der Uni-Adresse anlegen', dims:[0,0,1],
+     refl:'Ein getrennter Zugang macht dich unabhängiger von deinem Privatkonto. Dafür brauchst du ein weiteres Passwort, und das Konto endet spätestens mit deiner Uni-Adresse.'},
+    {label:'Die Aufgaben im Kursraum der Uni-Lernplattform pflegen – da liegen eh die Unterlagen', dims:[-1,0,2],
+     refl:'Kein zusätzliches Konto, und die Daten bleiben bei der Uni. Dafür ist das Werkzeug weniger komfortabel – und nicht alle im Team arbeiten gern damit.'}]},
+
+{ id:3, month:'Oktober', chapter:'Halloween', title:'Eine Mappe voller Tipps',
+  text:c=>[
+    {bridge:['TaskHive läuft: Ben hat die ersten Karten angelegt, und dank Google-Login bist du überall sofort drin.',
+             'Euer TaskHive-Board steht. Ein Passwort mehr – dafür hängt das Konto an deiner Uni-Adresse.',
+             'Die Aufgabenliste im Kursraum ist nicht hübsch, aber sie funktioniert. Ben nennt sie liebevoll „die Excel aus der Steinzeit“.'][c[2]]},
+    ()=>`Halloween-Party im Wohnheim. Du bist als ${g('Astronautin','Astronaut','Gespenst')} da, zwischen Kürbisbowle und Lichterketten erzählt ihr von eurem Campus-Guide – und plötzlich wollen alle mitmachen: versteckte Lernräume, die beste Mensa-Uhrzeit, Abkürzungen über den Campus.`,
+    ['Vampir','Schick mir einfach den Link zu eurer Mappe, ich lad meine Fotos direkt hoch!'],
+    {q:'Wie sammelt ihr die Tipps?'}],
+  opts:[
+    {label:'Den Bearbeitungslink in die Partyrunde schicken – je mehr Tipps, desto besser', dims:[2,1,-2],
+     refl:'Ein offener Link bringt schnell viele Beiträge. Wer den Link hat, kann ihn aber weitergeben – und alles ändern oder löschen.'},
+    {label:'Nur Mia und Ben bekommen Zugriff, Tipps sammelt ihr per Nachricht', dims:[-1,0,2],
+     refl:'Ihr behaltet die Kontrolle über die Mappe. Jeder Tipp muss aber von Hand übertragen werden, und manche Leute schicken dann gar nichts.'},
+    {label:'Ein kurzes Formular für Tipps teilen – die Mappe bleibt bei euch dreien', dims:[1,-1,1],
+     refl:'Beiträge von außen ohne Schreibzugriff auf eure Daten. Das Formular kostet Zeit beim Einrichten und beim Einsortieren.'}]},
+
+{ id:4, month:'November', chapter:'Mittag in der Mensa', title:'Was fehlt im Campus-Guide?',
+  text:c=>[
+    {bridge:['Über den offenen Link ist die Mappe explodiert: 60 Fotos, Sprachmemos, ein Meme über die Mensa. Nicht alle Beiträge könnt ihr jemandem zuordnen.',
+             'Mia hat am Wochenende alle Tipps aus euren Chats in die Mappe übertragen – mit ein bisschen Augenrollen.',
+             'Über das Formular sind 23 Tipps eingegangen. Ihr sortiert sie zu dritt in eure Mappe.'][c[3]]},
+    'In der Mensa – heute Linseneintopf – schlägt Mia eine kurze Online-Umfrage vor: Welche Orte finden neue Studierende am schwersten?',
+    ['Mia','Und wenn jemand was Spannendes schreibt, wäre es cool, nachfragen zu können.'],
+    {q:'Wie baut ihr die Umfrage?'}],
+  opts:[
+    {label:'Ein Feld für die Mailadresse einbauen – dann könnt ihr gezielt nachhaken', dims:[1,1,-1],
+     refl:'Rückfragen machen Ergebnisse besser. Mit Mailadresse sind die Antworten aber personenbezogen – und ihr seid für diese Daten verantwortlich.'},
+    {label:'Komplett anonym fragen – kurz, schnell, ohne Datenkram', dims:[-1,1,1],
+     refl:'Anonyme Antworten sind datensparsam und unkompliziert. Nachfragen ist dann nicht mehr möglich, unklare Antworten bleiben unklar.'},
+    {label:'Anonym fragen und am Ende auf eine getrennte Liste für Interview-Freiwillige verlinken', dims:[1,-1,1],
+     refl:'Gespräche bleiben möglich, ohne dass Kontaktdaten an den Antworten hängen. Das ist mehr Aufwand – und Rückfragen zu einer bestimmten Antwort gehen trotzdem nicht.'}]},
+
+{ id:5, month:'November', chapter:'Die Ergebnisse', title:'Aus Antworten wird ein Konzept',
+  text:c=>[
+    {bridge:['87 Antworten! Etwa die Hälfte hat eine Mailadresse hinterlassen, manche haben in den Freitext auch Namen und Studiengang geschrieben.',
+             '87 Antworten, alle anonym. Manche Freitexte sind so knapp, dass ihr sie kaum versteht.',
+             '87 Antworten, dazu sechs Freiwillige auf eurer separaten Interviewliste.'][c[4]]},
+    'Die Tabelle ist lang, die Deadline für den Zwischenstand ist Freitag.',
+    ['Ben','Ich kopier das einfach in einen KI-Chat. In fünf Minuten haben wir die Top-Themen.'],
+    ['Mia','Ich hab schon Kategorien vorbereitet. Wir könnten das heute Abend auch zusammen in der Bib machen.'],
+    {q:'Wie wertet ihr aus?'}],
+  opts:[
+    {label:'Die ganze Tabelle in den KI-Chat kopieren – Hauptsache, es geht schnell', dims:[1,2,-2],
+     refl:'KI spart enorm Zeit. Was du hineinkopierst, landet aber bei einem externen Anbieter – inklusive allem, was Teilnehmende über sich geschrieben haben.'},
+    {label:'Erst alles Persönliche aus der Tabelle löschen, dann die KI fragen', dims:[0,1,0],
+     refl:'Ein guter Mittelweg: Zeitersparnis ohne Personenbezug. Das Bereinigen kostet Zeit, und das KI-Ergebnis müsst ihr trotzdem prüfen.'},
+    {label:'Ein Abend zu dritt in der Bib, sortiert nach Mias Kategorien', dims:[2,-2,1],
+     refl:'Ihr kennt danach jede Antwort und behaltet die Daten bei euch. Das kostet einen ganzen Abend – schweißt aber auch zusammen.'}]},
+
+{ id:6, month:'Dezember', chapter:'Weihnachtsmarkt', title:'Folien vor den Feiertagen',
+  text:c=>[
+    {bridge:['Die KI hat in Minuten drei Schwerpunkte geliefert: Orientierung, Lernräume, Essen. Klingt plausibel – ihr übernehmt sie fast wörtlich.',
+             'Das Bereinigen hat eine Stunde gedauert, die KI-Zusammenfassung zwei Minuten. Drei Schwerpunkte stehen.',
+             'Es wurde spät in der Bib, aber ihr kennt jetzt jede Antwort. Und Ben gibt zu, dass Mias Kategorien gut waren.'][c[5]]},
+    'Nach einem Kinderpunsch auf dem Weihnachtsmarkt geht es in die Bibliothek. Euer Konzept steht, jetzt fehlen die Folien.',
+    ['Ben','SlideFlow! Kostenlos, richtig gute Vorlagen, und wir können alle gleichzeitig dran.'],
+    ['Mia','Ich würde lieber mein normales Präsentationsprogramm nehmen. Dann haben wir eine richtige Datei.'],
+    {q:'Womit baut ihr die Präsentation?'}],
+  opts:[
+    {label:'SlideFlow – die Vorlagen sehen einfach professioneller aus', dims:[1,2,-2],
+     refl:'Schönes Design und Echtzeit-Zusammenarbeit ohne Kosten. Eure Folien existieren aber nur bei SlideFlow – im Gratis-Tarif gibt es keinen Export als bearbeitbare Datei.'},
+    {label:'Mias Programm – die Datei liegt in eurem gemeinsamen Ordner', dims:[0,-1,2],
+     refl:'Eine eigene, bearbeitbare Datei hält euch alle Wege offen. Dafür müsst ihr euch absprechen, wer gerade bearbeitet, und Ben muss sich umgewöhnen.'},
+    {label:'SlideFlow fürs Design, Texte und Bilder zusätzlich im gemeinsamen Ordner', dims:[1,0,0],
+     refl:'Ihr nutzt das Design-Werkzeug und sichert die Inhalte separat. Das Layout selbst bleibt aber an SlideFlow gebunden.'}]},
+
+{ id:7, month:'Dezember', chapter:'Kurz vor Weihnachten', title:'Ab nach Hause',
+  text:c=>[
+    {bridge:['Die SlideFlow-Folien sehen aus wie von einer Agentur. Ihr arbeitet oft gleichzeitig daran, manchmal bis spät in die Nacht.',
+             'Die Präsentationsdatei wächst. Zweimal habt ihr gleichzeitig gespeichert – seitdem gilt: Wer bearbeitet, sagt Bescheid.',
+             'Die Folien entstehen in SlideFlow, Texte und Bilder liegen sortiert in eurem Ordner. Doppelte Arbeit, aber ordentlich.'][c[6]]},
+    'Letzter Vorlesungstag vor Weihnachten. Mia fährt nach Hamburg, Ben nach Kassel, du nach Hause. Über die Feiertage soll jede und jeder den eigenen Vortragsteil vorbereiten.',
+    'Dein Rucksack ist voll, dein Kopf auch.',
+    {q:'Was nimmst du von den Folien mit?'}],
+  opts:[
+    {label:'Nichts extra – online sind die Folien immer aktuell', dims:[1,1,-1],
+     refl:'Online arbeitet ihr immer am selben Stand. Ohne Netz oder Zugang kommst du aber nicht an deine eigene Arbeit.'},
+    {label:'Die aktuelle PDF aufs Handy laden, um unterwegs zu üben', dims:[0,1,0],
+     refl:'Eine PDF reicht zum Lesen und Üben – bearbeiten oder weiterverwenden lässt sie sich kaum.'},
+    {label:'Alles herunterladen, was geht: PDF, Notizen, Texte und Bilder', dims:[0,-1,2],
+     refl:'Eigene Kopien machen dich unabhängig von Netz und Anbieter. Das kostet Zeit, und du musst später Versionen abgleichen.'}]},
+
+{ id:8, month:'Januar', chapter:'Zurück an der Uni', title:'Wann ist das Feedbackgespräch?',
+  text:c=>[
+    {bridge:['In der Jahrgangsgruppe kursieren seit gestern zwei verschiedene Uhrzeiten für die Feedbackgespräche.',
+             'Ben hat eine Nachricht aus der großen Gruppe in eure Signal-Gruppe kopiert – ohne Quelle.',
+             'Ben schreibt in euren Dreierchat, was er gehört hat.'][c[1]]},
+    ['Ben','Feedbacktermin wurde vorgezogen!! Donnerstag 10 Uhr statt Freitag. Bin mir ziemlich sicher.'],
+    'In eurem Arbeitsplan steht noch Freitag – und den Donnerstagvormittag hattest du eigentlich für die Matheklausur geblockt.',
+    {q:'Was machst du?'}],
+  opts:[
+    {label:'Den Termin übernehmen und den Lernplan umbauen – Ben ist sich ja sicher', dims:[1,2,-2],
+     refl:'Vertrauen im Team ist wertvoll und spart Zeit. Ungeprüfte Infos aus Chats können aber veraltet oder falsch sein.'},
+    {label:'Erst auf der Lernplattform nachsehen, bevor du irgendwas umwirfst', dims:[0,-1,2],
+     refl:'Die Primärquelle zu prüfen kostet einen Moment, schützt aber vor Fehlinformationen – für dich und, wenn du teilst, fürs ganze Team.'},
+    {label:'Mia fragen – die hat sowas immer im Blick', dims:[1,1,-1],
+     refl:'Nachfragen ist schnell und sozial. Du verlässt dich dabei aber darauf, dass jemand anderes die Quelle prüft.'}]},
+
+{ id:9, month:'Januar', chapter:'Projektendspurt', title:'Noch einmal an die Folien',
+  text:c=>[
+    {bridge:[c[6]===1?'SlideFlow ist bei euch kein Thema – eure Datei liegt bereit.':'SlideFlow will Geld, Ben will zahlen, Mia will wechseln. Ihr müsst euch entscheiden.'][0]},
+    'Weniger Text, ein besserer Campusplan – und das neben drei Klausuren. Bis zur Abgabe bleiben zehn Tage.',
+    {q:'Wie setzt ihr die Änderungen um?'}],
+  opts:[
+    {label:'Beim bisherigen Werkzeug bleiben – keine Experimente in der Klausurphase',
+     dims:c=>c[6]===1?[1,2,1]:[1,1,-2],
+     refl:'Kontinuität spart Umgewöhnung. Ist das Werkzeug inzwischen kostenpflichtig, zahlt ihr dafür – und hängt noch fester am Anbieter. Mit eigener Datei dagegen ist Weitermachen der einfachste Weg.'},
+    {label:'Alles in eine neue, gemeinsame Präsentationsdatei überführen',
+     dims:c=>c[6]===1?[0,-1,1]:c[6]===2?[0,-1,2]:[0,-2,2],
+     refl:'Ein eigenes, offenes Format gibt euch die Wahl zurück. Ohne Vorarbeit heißt das aber: Layout und Inhalte neu zusammensetzen.'},
+    {label:'Folien aufteilen: Jede und jeder überarbeitet den eigenen Teil, am Ende wird eine PDF daraus',
+     dims:()=>[-1,1,1],
+     refl:'Alle arbeiten mit ihren eigenen Werkzeugen. Dafür passt am Ende nicht alles zusammen, und gemeinsame Änderungen werden umständlich.'}]},
+
+{ id:10, month:'Februar', chapter:'Klausurenphase', title:'Bereit für den Vortrag',
+  text:c=>[
+    {bridge:[c[9]===0?(c[6]===1?'Ihr habt einfach in eurer Datei weitergearbeitet. Die Folien sind fertig.':'Ihr habt SlideFlow Pro bezahlt – Ben hat es ausgelegt. Die Folien sind fertig.')
+           : c[9]===1?(c[6]===1?'Ihr habt alles noch einmal in eine aufgeräumte Datei übertragen.':'Zwei lange Abende habt ihr das Layout in Mias Programm nachgebaut. Dafür gehört die Datei jetzt euch.')
+           : 'Ihr habt eure Teile einzeln überarbeitet und zu einer PDF zusammengefügt. Die Schriftarten passen nicht ganz zusammen, aber es ist fertig.'][0]},
+    'Die erste Klausur liegt hinter dir. Morgen präsentiert ihr euren Campus-Guide. Die Tutorin möchte die finale PDF vorher in der Lernplattform haben.',
+    {q:'Wie stellst du die Folien bereit?'}],
+  opts:[
+    {label:'Die PDF im geteilten Cloud-Ordner lassen – da kommen alle ran', dims:[1,2,-2],
+     refl:'Ein gemeinsamer Ordner ist bequem und immer aktuell. Ohne Netz fehlt aber eine unabhängige Kopie – und die Abgabe ist noch nicht erledigt.'},
+    {label:'In der Lernplattform abgeben und Ben die Datei zusätzlich schicken', dims:[1,0,1],
+     refl:'Abgabe erledigt, eine zweite Person hat eine Kopie. Spätere Änderungen musst du erneut verteilen.'},
+    {label:'Abgeben und zusätzlich auf Laptop und USB-Stick speichern', dims:[0,-1,2],
+     refl:'Mehrere unabhängige Kopien machen dich unabhängig von Netz und Diensten. Das ist ein bisschen Aufwand – und nur du hast den Stick.'}]}
+];
+
+const E = [
+{ id:'zug', month:'Januar', chapter:'Rückfahrt nach Braunschweig', title:'Funkloch',
+  text:c=>[
+    'Januar. Dein Zug zurück nach Braunschweig steht seit vierzig Minuten auf freier Strecke. „Störung im Betriebsablauf.“ Netz: keins.',
+    c[7]===0?'Du willst deinen Vortragsteil durchgehen – aber die Online-Folien laden nicht. Du schaust aus dem Fenster und lernst schließlich Statistik. Der Vortrag muss warten.'
+    :c[7]===1?'Du öffnest die PDF auf dem Handy und gehst deinen Teil dreimal durch. Ändern kannst du nichts, aber du kennst jetzt jede Folie.'
+    :c[6]===1?'Du öffnest die Präsentationsdatei auf dem Laptop und überarbeitest deinen Teil direkt. Zu Hause gleichst du ihn mit dem Team ab.'
+    :'Du hast PDF, Texte und Bilder dabei und überarbeitest deine Texte. Nur das SlideFlow-Layout bleibt offline unerreichbar.',
+    'Als das Netz zurückkommt, vibriert dein Handy dreimal hintereinander. Ben.']},
+{ id:'konto', month:'Januar', chapter:'Der Donnerstag', title:'Ein Morgen voller Überraschungen',
+  text:c=>[
+    c[2]===0?'Donnerstag, 9:40 Uhr. Du willst im TaskHive-Board nachsehen, was noch offen ist – doch Google verlangt eine Sicherheitsbestätigung über dein altes Handy, das zu Hause in der Schublade liegt. Kein Zugriff auf euren Arbeitsplan. Und auf deine anderen Google-Logins auch nicht.'
+    :c[2]===1?'Am Morgen sperrt Google dein Privatkonto wegen eines verdächtigen Anmeldeversuchs. Ärgerlich – aber dein TaskHive-Konto läuft über die Uni-Adresse und funktioniert weiter.'
+    :'Am Morgen sperrt Google dein Privatkonto wegen eines verdächtigen Anmeldeversuchs. Ärgerlich – aber eure Aufgabenliste liegt im Kursraum der Uni und ist davon nicht betroffen.',
+    c[8]===0?'Um 10 Uhr stehst du pünktlich vor dem Raum – allein. Der Termin wurde zwar vorgezogen, aber auf Donnerstag 14 Uhr, in einen anderen Raum. Dein Lernvormittag ist weg.'
+    :c[8]===1?'Auf der Lernplattform steht es schwarz auf weiß: Donnerstag, 14 Uhr, anderer Raum. Du schickst den Screenshot in den Chat. Ben antwortet mit einem Facepalm-Emoji. Dein Lernvormittag bleibt.'
+    :'Mia hat auf der Lernplattform nachgesehen: Donnerstag, 14 Uhr, anderer Raum. Ohne sie hättest du vormittags vor einer verschlossenen Tür gestanden.',
+    ['Tutorin','Euer Guide ist wirklich hilfreich. Aber: weniger Text auf den Folien, und der Campusplan muss besser werden.']]},
+{ id:'preis', month:'Januar', chapter:'Post von SlideFlow', title:'Neue Tarife',
+  text:c=>c[6]===1?[
+    'Im Tutorium erzählt jemand, dass SlideFlow ab sofort Geld für die Bearbeitung alter Projekte verlangt. Halb der Kurs stöhnt auf.',
+    'Ihr zuckt mit den Schultern: Eure Folien liegen als Datei in eurem Ordner.',
+    ['Mia','Manchmal lohnt sich Langweiligsein.']]
+  :[
+    'Eine E-Mail von SlideFlow: „Neue Tarife! Die Bearbeitung bestehender Projekte ist ab sofort nur noch mit Pro möglich – 7,99 € pro Monat und Person.“',
+    c[6]===2?'Eure Texte und Bilder liegen zum Glück auch im Ordner. Das Layout allerdings nicht.'
+    :c[7]===2?'Du hast über Weihnachten Texte und Bilder gesichert – das Layout steckt trotzdem in SlideFlow fest.'
+    :c[7]===1?'Die PDF auf deinem Handy hilft beim Nachbauen, bearbeiten lässt sie sich aber nicht.'
+    :'Eine eigene Kopie habt ihr nicht. Alles steckt in SlideFlow.',
+    ['Ben','Dann zahlen wir halt. Sind ja nur zwei Monate.'],
+    ['Mia','Dreimal 7,99 für Folien, die wir selbst gemacht haben? Echt jetzt?']]},
+{ id:'link', month:'Februar', chapter:'Probevortrag', title:'Ein letzter Blick in die Mappe',
+  text:c=>[
+    c[3]===0?'Beim Probevortrag fällt Mia auf: Jemand hat über den Partylink eure Lernraum-Seite überschrieben – mit Werbung für eine Nachhilfe-App. Ihr holt die alte Version aus dem Verlauf zurück und schließt den Link. Wer der Vampir war, wisst ihr bis heute nicht.'
+    :c[3]===1?'Beim Probevortrag merkt ihr, wie gut ihr eure Mappe kennt – jedes Foto, jeden Tipp habt ihr selbst einsortiert.'
+    :'Über euer Tipp-Formular kommt noch ein letzter Hinweis: Der Lernraum im Untergeschoss hat jetzt länger geöffnet. Ihr ergänzt ihn in einer Minute.',
+    c[4]===0&&c[5]===0?'Dann der Schreckmoment: Im KI-Chatverlauf liegen noch alle Umfrageantworten – samt Mailadressen und Namen. Ihr löscht den Verlauf. Ob die Daten beim Anbieter wirklich weg sind, wisst ihr nicht.'
+    :c[4]===0?'Ihr räumt noch auf: Die Mailadressen aus der Umfrage braucht ihr nicht mehr und löscht sie.'
+    :c[5]===0?'Im KI-Chatverlauf liegen noch alle Umfrageantworten. Anonym zwar, aber ein paar Freitexte sind ziemlich persönlich. Ihr löscht den Verlauf.'
+    :'Eure Umfragedaten sind sauber: keine Namen, keine Mailadressen. Die Tabelle kommt zu den Abgabeunterlagen.',
+    'Morgen ist der große Tag.']},
+{ id:'abschluss', month:'Februar', chapter:'Präsentationstag', title:'Euer Campus-Guide',
+  text:c=>[
+    c[10]===0?'Der Beamer läuft, das WLAN nicht. Eure PDF liegt im Cloud-Ordner – und abgegeben ist sie auch noch nicht. Mia startet einen Hotspot, lädt die Datei und reicht sie zwei Minuten vor Beginn ein. Puls: 180.'
+    :c[10]===1?'Der Beamer läuft, das WLAN nicht. Kein Problem: Ben hat die PDF auf seinem Laptop, abgegeben ist sie auch. Ihr startet pünktlich.'
+    :'Der Beamer läuft, das WLAN nicht. Du steckst deinen USB-Stick ein – fertig. Abgegeben ist die Datei sowieso schon.',
+    'Der Vortrag läuft gut. Die Tutorin nennt euren Campus-Guide „ehrlich hilfreich“ und fragt, ob die Fachschaft ihn im nächsten Jahr verwenden darf.',
+    'Danach sitzt ihr zu dritt im Café. Ben hebt seinen Becher.',
+    ['Ben','Auf das erste Semester!'],
+    ()=>['Mia',`Und auf Alex – ${g('du warst echt eine gute Teamkollegin','du warst echt ein guter Teamkollege','mit dir im Team war das richtig gut')}.`],
+    'Dein erstes Semester ist geschafft.']}
+];
+
+const PROLOG = { id:'prolog', month:'September', chapter:'Prolog', title:'Ein neuer Anfang',
+  text:()=>[
+    `Der letzte Umzugskarton steht noch im Flur, als dein Handy zum ersten Mal mit einer Braunschweiger Nummer klingelt. Du bist Alex, 19, und in drei Wochen ${g('beginnt dein Leben als Studentin','beginnt dein Leben als Student','beginnt dein erstes Semester')} an der TU Braunschweig.`,
+    'Über das Ersti-Programm der Fachschaft hast du schon zwei Leute kennengelernt: Mia, die für alles einen Plan hat, und Ben, der gefühlt jeden kennt.',
+    'Vor euch liegt ein ganzes Semester – Partys, Klausuren und ein gemeinsames Projekt.']};
+
+const steps = [{kind:'p',...PROLOG}, ...S.slice(0,7).map(s=>({kind:'s',...s})), {kind:'e',...E[0]}, {kind:'s',...S[7]},
+  {kind:'e',...E[1]}, {kind:'e',...E[2]}, {kind:'s',...S[8]}, {kind:'e',...E[3]}, {kind:'s',...S[9]}, {kind:'e',...E[4]}];
+const scene = id => S.find(s=>s.id===id);
+
+/* =========================================================================
+   Verborgenes Profil (Soziales / Komfort / Souveränität)
+   ========================================================================= */
+function dimsOf(s,i,c){ const d=s.opts[i].dims; return typeof d==='function'?d(c):d; }
+function rawProfile(c){
+  const t=[0,0,0];
+  for(const s of S){ dimsOf(s,c[s.id],c).forEach((v,i)=>t[i]+=v); }
+  // Folgen aus der Geschichte (Zwischenspiele)
+  if(c[7]===0) t[1]-=1;              // Funkloch: Vorbereitung fällt aus
+  if(c[2]===0) t[1]-=1;              // Google-Login gesperrt
+  if(c[8]===0) t[1]-=1;              // falscher Termin
+  if(c[3]===0){ t[1]-=1; t[2]-=1; }  // Mappe überschrieben
+  if(c[4]===0&&c[5]===0) t[2]-=2;    // Kontaktdaten bei KI-Anbieter
+  if(c[10]===0) t[1]-=1;             // WLAN-Ausfall, Abgabe in letzter Minute
+  return t;
 }
-const ALEX={skin:'#e9b896',hair:'#4a2c17',shirt:'#3dc1d3',bg:'#d6f5e3'};
+let RANGE=null;
+function profileRange(){ // Min/Max über alle 3^10 Verläufe, damit 0–100 fair skaliert
+  if(RANGE) return RANGE;
+  const min=[Infinity,Infinity,Infinity], max=[-Infinity,-Infinity,-Infinity], c={};
+  for(let n=0;n<59049;n++){ let x=n; for(let id=1;id<=10;id++){ c[id]=x%3; x=Math.floor(x/3); }
+    rawProfile(c).forEach((v,i)=>{ if(v<min[i])min[i]=v; if(v>max[i])max[i]=v; }); }
+  return RANGE={min,max};
+}
+function profile(c){ const r=rawProfile(c), {min,max}=profileRange();
+  return r.map((v,i)=>Math.round((v-min[i])/(max[i]-min[i])*100)); }
 
 /* =========================================================================
-   SPIELZUSTAND
-   choices: Szenario-ID → Index der gewählten Option (im Original-Array)
+   Verschlüsselung & Versand (Browser → Google Apps Script)
+   Hybrid: AES-256-GCM für die Daten, RSA-OAEP-3072 für den AES-Schlüssel.
+   Nur wer das Admin-Passwort kennt, kann den privaten Schlüssel entsperren.
    ========================================================================= */
-let G;
-const score=()=>100-Object.entries(G.choices).reduce((a,[id,i])=>a+scen(+id).opts[i].pen,0);
-const flagOf=id=>{const i=G.choices[id];return i==null?null:scen(id).opts[i].flag;};
-const allLeaks=()=>SCEN.flatMap(s=>G.choices[s.id]==null?[]:s.opts[G.choices[s.id]].leak);
+const b64e = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
+const b64d = str => Uint8Array.from(atob(str), ch=>ch.charCodeAt(0));
+async function encryptRecord(obj){
+  const pub = await crypto.subtle.importKey('spki', b64d(CFG.publicKey), {name:'RSA-OAEP',hash:'SHA-256'}, false, ['encrypt']);
+  const aes = await crypto.subtle.generateKey({name:'AES-GCM',length:256}, true, ['encrypt']);
+  const iv = crypto.getRandomValues(new Uint8Array(12));
+  const ct = await crypto.subtle.encrypt({name:'AES-GCM',iv}, aes, new TextEncoder().encode(JSON.stringify(obj)));
+  const k = await crypto.subtle.encrypt({name:'RSA-OAEP'}, pub, await crypto.subtle.exportKey('raw', aes));
+  return {v:1, k:b64e(k), iv:b64e(iv), ct:b64e(ct)};
+}
+const QKEY='sd_queue_v1';
+async function flushQueue(){
+  // Ausstehende (bereits verschlüsselte) Datensätze senden; bei Netzproblemen bleiben sie lokal liegen.
+  let q=store.get(QKEY,[]), sent=0, failed=0, dropped=0;
+  for(const p of [...q]){
+    try{
+      const r = await fetch(CFG.endpoint, {method:'POST', body:JSON.stringify(p)}); // text/plain → kein CORS-Preflight
+      const j = await r.json();
+      if(j.ok){ sent++; q=q.filter(x=>x.ct!==p.ct); }
+      else if(j.error==='invalid'||j.error==='full'){ dropped++; q=q.filter(x=>x.ct!==p.ct); }
+      else failed++;
+    }catch(e){ failed++; }
+  }
+  store.set(QKEY,q);
+  return {sent, failed, dropped, pending:q.length};
+}
+async function submitRecord(obj){
+  if(!EVAL_READY) return {ok:false, reason:'not_configured'};
+  try{
+    const payload = await encryptRecord(obj);
+    store.set(QKEY, [...store.get(QKEY,[]), payload]);
+    const r = await flushQueue();
+    return {ok: r.pending===0 && r.dropped===0, ...r};
+  }catch(e){ console.error(e); return {ok:false, reason:'crypto'}; }
+}
+function downloadOwnAnswers(){
+  const data = {pre:G.preRecord||null, post:G.postRecord||null};
+  const blob = new Blob([JSON.stringify(data,null,2)], {type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = 'Swipe_Decide_Antworten_'+G.session.slice(0,8)+'.json';
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(a.href),2000);
+}
 
-function newGame(){
-  G={step:0,choices:{},locked:false};
-  $('pAvatar').innerHTML=avatarSVG(ALEX,1);
+/* =========================================================================
+   Darstellung: Timeline, Avatar
+   ========================================================================= */
+const months=['September','Oktober','November','Dezember','Januar','Februar'];
+const seasonLabels=['Ankommen & Ersti-Start','Semesterstart & Halloween','Campusalltag','Advent & Weihnachten','Neues Jahr & Endspurt','Klausuren & Präsentation'];
+const seasonIcons=['🧳','🎃','🍂','🎄','❄️','📚'];
+function renderMonths(m,complete=false){
+  const i=months.indexOf(m);
+  $('semesterStatus').innerHTML = complete?'<span class="month-name">Semester geschafft</span><span class="season-label">September – Februar</span>'
+    : i>=0?`<span class="month-name">${months[i]}</span><span class="season-label">${seasonLabels[i]} · Monat ${i+1} von 6</span>`
+    : '<span class="month-name">Dein erstes Semester</span><span class="season-label">September – Februar</span>';
+  $('months').innerHTML = months.map((x,j)=>`<span class="mpill ${complete||j<i?'done':j===i?'now':''}" ${!complete&&j===i?'aria-current="step"':''} aria-label="${x}"><span aria-hidden="true">${seasonIcons[j]}</span><span class="full-month">${x}</span><span class="short-month">${x.slice(0,3)}.</span></span>`).join('');
+}
+function avatarSVG(){
+  const hair = g(
+    '<path d="M30 58c0-24 14-36 30-36s30 12 30 36v34H30z" fill="#5b3a29"/>',
+    '<path d="M36 50c0-16 10-26 24-26s24 10 24 26c-6-8-14-11-24-11s-18 3-24 11z" fill="#3b2a20"/>',
+    '<path d="M34 48c0-16 12-26 26-26s26 10 26 26z" fill="#e0795b"/><rect x="32" y="44" width="56" height="9" rx="4" fill="#c4603f"/>');
+  const fringe = g('<path d="M38 50c6-12 16-16 26-16 8 0 14 4 18 12-10-4-26-4-44 4z" fill="#5b3a29"/>','','');
+  return `<svg viewBox="0 0 120 120"><rect width="120" height="120" fill="#d6f5e3"/>${hair}
+  <path d="M22 120c4-24 20-34 38-34s34 10 38 34z" fill="${g('#3dc1d3','#4f8fc0','#7a9e5b')}" stroke="#1d1b22" stroke-width="3"/>
+  <circle cx="60" cy="58" r="22" fill="#f2c9a0" stroke="#1d1b22" stroke-width="3"/>${fringe}
+  <circle cx="52" cy="60" r="2.6" fill="#1d1b22"/><circle cx="68" cy="60" r="2.6" fill="#1d1b22"/>
+  <path d="M53 69c4 4 10 4 14 0" stroke="#1d1b22" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>`;
+}
+
+/* =========================================================================
+   Befragung
+   ========================================================================= */
+const SELF_Q = ['Wie gut kannst du die langfristigen Auswirkungen deiner digitalen Alltagsentscheidungen einschätzen?',
+  'Wie gut erkennst du Abhängigkeiten von digitalen Diensten und Anbietern?',
+  'Wie gut gelingt es dir, deinen digitalen Alltag selbstbestimmt zu gestalten?'];
+const Q4 = 'Würdest du sagen, dass du durch die Anwendung neue Zusammenhänge verstanden hast?';
+const Q5 = 'Wie realistisch und lebensnah waren die dargestellten Situationen für dich und was würdest du am Spiel verbessern?';
+const DEMO = [
+  {name:'alter', label:'Alter', opts:['unter 20','20–22','23–25','26–29','30 oder älter','keine Angabe']},
+  {name:'studiengang', label:'Studiengang', opts:['Wirtschaftsinformatik','Informatik','Wirtschaftsingenieurwesen','Wirtschaftswissenschaften','Ingenieurwissenschaften','Naturwissenschaften','Geistes- oder Sozialwissenschaften','Lehramt','Sonstiges','keine Angabe']},
+  {name:'semester', label:'Fachsemester', opts:['1–2','3–4','5–6','7 oder höher','keine Angabe']},
+  {name:'abschluss', label:'Höchster Bildungsabschluss', opts:['Allgemeine Hochschulreife (Abitur)','Fachhochschulreife','Abgeschlossene Berufsausbildung','Bachelor','Master oder höher','Sonstiges','keine Angabe']},
+  {name:'vorwissen', label:'Wie intensiv hast du dich bisher mit Datenschutz und digitalen Diensten beschäftigt?', opts:['gar nicht','ein wenig','regelmäßig','intensiv (z. B. im Studium oder Job)','keine Angabe']}
+];
+const GENDER = [['w','weiblich'],['m','männlich'],['d','divers'],['k','keine Angabe']];
+function scale(name,legend,lo,hi){
+  return `<fieldset><legend>${legend}</legend><div class="scale">${[1,2,3,4,5].map(n=>`<label><input type="radio" name="${name}" value="${n}" required aria-label="${n} von 5"><span>${n}</span></label>`).join('')}</div><div class="rlabels"><span>1 · ${lo}</span><span>5 · ${hi}</span></div></fieldset>`;
+}
+function select(d){ return `<fieldset><legend><label for="f_${d.name}">${d.label}</label></legend><select id="f_${d.name}" name="${d.name}" required><option value="">Bitte wählen …</option>${d.opts.map(o=>`<option>${esc(o)}</option>`).join('')}</select></fieldset>`; }
+const consentBox = id => `<label class="consent"><input type="checkbox" id="${id}" name="consent" required><span>Ich nehme freiwillig teil und bin einverstanden, dass meine Antworten <b>ohne Namen</b> gespeichert und im Rahmen der Lehrveranstaltung ausgewertet werden. Die Antworten werden bereits in meinem Browser verschlüsselt; nur das Projektteam kann sie mit einem Passwort entschlüsseln. Beim Senden verarbeitet der Speicherdienst (Google) technisch bedingt meine IP-Adresse. Die Daten werden nach Abschluss der Auswertung gelöscht.</span></label>`;
+const notConfiguredNote = () => EVAL_READY?'':'<div class="note"><b>Hinweis für das Projektteam:</b> Die Evaluation ist noch nicht eingerichtet (config.js). Antworten werden aktuell <b>nicht</b> gespeichert. Siehe SETUP.md.</div>';
+
+function renderIntro(){
+  const participated = store.get('sd_participated',false);
+  $('intro').innerHTML = `<h1>Swipe &amp; Decide: <em>Dein erstes Semester</em></h1>
+  <p class="lead">Du bist <b>Alex, 19</b>, und ziehst für dein Studium nach Braunschweig. Dort lernst du Mia und Ben kennen – und gemeinsam stemmt ihr euer erstes Uni-Projekt, von der ersten Idee bis zur Präsentation im Februar.</p>
+  <div class="rules">
+    <div class="rule"><div class="n">1</div><p>Erlebe dein erstes Semester als Geschichte – von September bis Februar.</p></div>
+    <div class="rule"><div class="n">2</div><p>In zehn Situationen entscheidest du, wie Alex handelt. Wähle so, wie du selbst handeln würdest.</p></div>
+    <div class="rule"><div class="n">3</div><p>Es gibt keine Punkte und kein Richtig oder Falsch. Am Ende schaust du auf dein Semester zurück. Dauer: etwa 10–15 Minuten.</p></div>
+  </div>
+  ${participated?`<div class="note">Auf diesem Gerät wurde die Befragung bereits ausgefüllt. Bitte nimm nur einmal teil – du kannst aber jederzeit ohne Befragung spielen.</div>`:''}
+  <form class="eval-form" id="preForm" novalidate>
+    <h2>Kurze Befragung vor dem Spiel</h2>
+    <p class="help">Wir evaluieren das Spiel im Rahmen einer Lehrveranstaltung. Die Teilnahme ist freiwillig und dauert etwa zwei Minuten. Bitte gib keine Namen an. Du kannst auch ohne Befragung spielen.</p>
+    ${notConfiguredNote()}
+    <h3 style="margin:16px 0 0;font-size:17px">Zu deiner Person</h3>
+    <fieldset><legend>Geschlecht</legend><div class="choice">${GENDER.map(([v,l])=>`<label><input type="radio" name="geschlecht" value="${v}" required><span>${l}</span></label>`).join('')}</div>
+      <p class="help">Bestimmt auch, ob Alex im Spiel eine Studentin oder ein Student ist.</p></fieldset>
+    <div class="grid2">${DEMO.slice(0,4).map(select).join('')}</div>
+    ${select(DEMO[4])}
+    <h3 style="margin:18px 0 0;font-size:17px">Deine Einschätzung</h3>
+    ${SELF_Q.map((q,i)=>scale('q'+(i+1),`${i+1}. ${q}`,'sehr schlecht','sehr gut')).join('')}
+    ${consentBox('consentPre')}
+    <div class="err" id="preErr" role="alert"></div>
+    <div class="form-actions"><button class="btn" type="submit">▶ Befragung abschicken &amp; Semester starten</button>
+      <button type="button" class="linkbtn" id="skipPre">Ohne Befragung spielen</button></div>
+  </form>`;
+  $('preForm').onsubmit = async e => {
+    e.preventDefault(); const f=e.currentTarget;
+    if(!f.checkValidity()){ $('preErr').textContent='Bitte beantworte alle Fragen und bestätige die Einwilligung – oder spiele ohne Befragung.'; f.reportValidity(); return; }
+    const d = new FormData(f);
+    start({gender:d.get('geschlecht'), pre:{
+      alter:d.get('alter'), geschlecht:GENDER.find(x=>x[0]===d.get('geschlecht'))[1], studiengang:d.get('studiengang'),
+      semester:d.get('semester'), abschluss:d.get('abschluss'), vorwissen:d.get('vorwissen'),
+      q1:+d.get('q1'), q2:+d.get('q2'), q3:+d.get('q3')}});
+  };
+  $('skipPre').onclick = () => start({gender:'k', pre:null});
+}
+
+/* =========================================================================
+   Spielablauf
+   ========================================================================= */
+function show(id){ for(const x of ['intro','game','debrief','survey','thanks']) $(x).classList.toggle('hidden',x!==id); window.scrollTo(0,0); }
+function newSession(){ return globalThis.crypto?.randomUUID?.() || ('S'+Date.now()+'-'+Math.random().toString(36).slice(2,10)); }
+function baseRecord(type){ return {type, version:VERSION, study:CFG.studyId, session:G.session, test:TEST, ts:new Date().toISOString().slice(0,13)+':00'}; }
+
+function start({gender,pre}){
+  const prev = G;
+  G = {i:0, choices:{}, gender:(gender==='w'||gender==='m')?gender:'d', session: prev&&prev.replay?prev.session:newSession(),
+       pre, preStatus:null, postStatus:null, startedAt:Date.now(), surveyEligible: !(prev&&prev.replay) && (!!pre || !store.get('sd_participated',false))};
+  if(pre){
+    G.preRecord = {...baseRecord('pre'), consent:true, ...pre};
+    G.preStatus = 'sending';
+    submitRecord(G.preRecord).then(r=>{ G.preStatus=r.ok?'ok':(r.reason==='not_configured'?'off':'pending'); if(r.ok) store.set('sd_participated',true); });
+  }
+  $('pAvatar').innerHTML = avatarSVG();
+  $('pMeta').textContent = g('19 · Erstsemester-Studentin','19 · Erstsemester-Student','19 · erstes Semester') + ' · TU Braunschweig';
   $('log').innerHTML='';
-  renderSide(); renderStep();
+  show('game'); render();
 }
-
-function renderMonths(cur){
-  const ci=MONTHS.indexOf(cur);
-  $('months').innerHTML=MONTHS.map((m,i)=>`<span class="mpill ${i<ci?'done':i===ci?'now':''}">${m.slice(0,3)}</span>`).join('');
+function para(x,c){
+  if(typeof x==='function') x=x(c);
+  if(Array.isArray(x)){ const who=x[0], cls=who==='Mia'?'mia':who==='Ben'?'ben':'other';
+    return `<div class="say ${cls}"><span class="who">${esc(who)}</span><span class="bubble">${esc(x[1])}</span></div>`; }
+  if(x&&x.bridge!==undefined) return `<p class="bridge">${esc(x.bridge)}</p>`;
+  if(x&&x.q) return `<p class="question">${esc(x.q)}</p>`;
+  return `<p>${esc(x)}</p>`;
 }
-
-function renderSide(){
-  const sc=score();
-  $('sScore').textContent=sc; $('mFill').style.width=sc+'%'; $('mVal').textContent=sc;
-  const L=allLeaks();
-  $('leaks').innerHTML=L.length?L.map(l=>`<div class="leak">📍 ${esc(l)}</div>`).join(''):'<div class="leak none">Noch nirgends. Alles unter Kontrolle.</div>';
-}
-
-function renderStep(){
-  const st=STEPS[G.step];
-  G.locked=false;
-  if(st.type==='s') renderScenario(st.s); else renderEvent(st.e);
-  window.scrollTo({top:0,behavior:'smooth'});
-}
-
-function renderScenario(s){
-  renderMonths(s.month);
-  $('cTitle').textContent='> entscheidung.treffen()';
-  $('roundInfo').textContent=`Situation ${s.id}/${SCEN.length} · ${s.month}`;
-  // Reihenfolge mischen, damit die souveräne Option nicht immer an derselben Stelle steht
-  const order=shuffle(s.opts.map((_,i)=>i));
-  $('stage').innerHTML=`<div class="card">
-      <div class="img">${s.emoji}</div>
-      <div class="body"><div class="kicker">${esc(s.month)}</div><h3>${esc(s.title)}</h3><p>${esc(s.text)}</p>
-      <div class="opts">${order.map((oi,k)=>{const o=s.opts[oi];
-        return `<button class="opt" data-oi="${oi}"><span class="k">${'ABC'[k]}</span><span class="t">${esc(o.label)}</span><span class="cost">${esc(o.cost)}</span></button>`;}).join('')}</div>
-      </div></div>
-    <div class="reaction" id="reaction"><span class="big">🤔</span><span>Was machst du?</span></div>
-    <div class="nextrow" id="nextrow"></div>`;
-  document.querySelectorAll('#stage .opt').forEach(b=>b.addEventListener('click',()=>choose(s,+b.dataset.oi,b)));
-  $('hint').textContent=s.id===1?'Tipp: Achte auf die Aufwand-Hinweise rechts. Bequem ist selten gratis.':'';
-}
-
-function choose(s,oi,btn){
-  if(G.locked)return; G.locked=true;
-  document.querySelectorAll('#stage .opt').forEach(b=>{b.disabled=true;});
-  btn.classList.add('chosen');
-  G.choices[s.id]=oi;
-  const o=s.opts[oi];
-  const emo=o.pen===0?'🛡️':o.pen<10?'😬':'🚨';
-  $('reaction').innerHTML=`<span class="big">${emo}</span><span>${esc(o.fb)}</span><b class="d ${o.pen?'neg':'pos'}">${penTxt(o.pen)}</b>`;
-  $('log').insertAdjacentHTML('afterbegin',`<div class="logitem"><span>${s.emoji} ${esc(s.title)}</span><b class="${o.pen?'neg':'pos'}">${penTxt(o.pen)}</b></div>`);
-  if(o.pen){floatDelta(-o.pen);const b=$('scoreBox');b.classList.remove('hit');void b.offsetWidth;b.classList.add('hit');}
-  renderSide();
-  setTimeout(()=>{
-    $('nextrow').innerHTML=`<button class="btn small" id="nextBtn">Weiter →</button>`;
-    $('nextBtn').onclick=next;
-  },DELAY);
-}
-
-function renderEvent(e){
-  renderMonths(e.month);
-  const s=scen(e.from), r=e.res[flagOf(e.from)];
-  $('cTitle').textContent='> konsequenz.laden()';
-  $('roundInfo').textContent=`Spätfolge · ${e.month}`;
-  const icon=r.tone==='good'?'😌':r.tone==='mid'?'😮‍💨':'😱';
-  $('stage').innerHTML=`<div class="card event ${r.tone}">
-      <div class="img">${e.emoji}</div>
-      <div class="body"><div class="kicker">${esc(e.month)} · Deine Entscheidung aus dem ${esc(s.month)} holt dich ein</div><h3>${esc(e.title)}</h3><p>${esc(r.text)}</p></div></div>
-    <div class="reaction"><span class="big">${icon}</span><span>Damals gewählt: <b>${q(s.opts[G.choices[e.from]].label)}</b></span></div>
-    <div class="nextrow"><button class="btn small" id="nextBtn">${G.step===STEPS.length-1?'📊 Zum Semester-Rückblick':'Weiter →'}</button></div>`;
-  $('nextBtn').onclick=next;
-  $('hint').textContent='';
-}
-
-function next(){ G.step++; if(G.step>=STEPS.length) showEnd(); else renderStep(); }
-
-function floatDelta(d){const el=document.createElement('div');el.className='float';el.textContent=d;el.style.color='var(--bad)';$('profile').appendChild(el);setTimeout(()=>el.remove(),1500);}
-
-/* =========================================================================
-   RÜCKBLICK
-   ========================================================================= */
-let shownScore=0;
-function showEnd(){
-  $('game').classList.add('hidden');
-  $('months').innerHTML=MONTHS.map(m=>`<span class="mpill done">${m.slice(0,3)}</span>`).join('');
-  $('end').classList.remove('hidden');
-  const prev=store.get('dsr_best'), sc=score();
-  if(prev==null||sc>+prev)store.set('dsr_best',String(sc));
-  shownScore=0; renderEnd(prev!=null&&sc>+prev);
+function render(){
+  const s=steps[G.i]; renderMonths(s.month);
+  $('chapter').textContent = `${s.month} · ${s.chapter}`;
+  const decisionNo = steps.slice(0,G.i+1).filter(x=>x.kind==='s').length;
+  $('roundInfo').textContent = s.kind==='s'?`Entscheidung ${decisionNo} von 10`:s.kind==='p'?'Prolog':'Geschichte';
+  const story = s.text(G.choices).map(x=>para(x,G.choices)).join('');
+  const head = `<div class="deco"></div><div class="body"><div class="kicker">${esc(s.month)} · ${esc(s.chapter)}</div><h3>${esc(s.title)}</h3><div class="story">${story}</div>`;
+  if(s.kind==='s'){
+    $('stage').innerHTML = `<article class="page">${head}<div class="opts" role="group" aria-label="Entscheidung">${shuffle([0,1,2]).map((i,j)=>
+      `<button class="opt" data-i="${i}" aria-pressed="false"><span class="k">${'ABC'[j]}</span><span class="t">${esc(s.opts[i].label)}</span></button>`).join('')}</div>
+      <div class="nextrow"><button class="btn small" id="nextBtn" disabled>Weiter →</button></div></div></article>`;
+    let picked=null;
+    document.querySelectorAll('#stage .opt').forEach(b=>b.onclick=()=>{
+      picked=+b.dataset.i; document.querySelectorAll('#stage .opt').forEach(x=>x.setAttribute('aria-pressed', x===b?'true':'false'));
+      $('nextBtn').disabled=false; });
+    $('nextBtn').onclick=()=>{ if(picked==null) return; G.choices[s.id]=picked; logStep(s); next(); };
+  } else {
+    const last = G.i===steps.length-1;
+    $('stage').innerHTML = `<article class="page ${s.kind==='e'?'interlude':''}">${head}
+      <div class="nextrow"><button class="btn small" id="nextBtn">${s.kind==='p'?'Los geht’s →':last?'Semester abschließen':'Weiter →'}</button></div></div></article>`;
+    $('nextBtn').onclick=()=>{ if(s.kind==='e') logStep(s); next(); };
+  }
+  $('nextBtn')?.focus({preventScroll:true});
   window.scrollTo(0,0);
 }
-
-function renderEnd(isRecord){
-  const sc=score(), t=tierOf(sc), lost=SCEN.filter(s=>s.opts[G.choices[s.id]].pen>0);
-  $('sScore').textContent=sc;
-  const end=$('end');
-  end.style.setProperty('--tier',t.color);
-  end.innerHTML=`
-    <p class="mono" style="color:var(--muted)">&gt; semester.rückblick()</p>
-    <h1>Dein erstes Semester: dein Rückblick</h1>
-    ${isRecord?'<span class="mono" style="background:var(--gold);padding:3px 10px;border-radius:99px;font-size:13px">🏆 Neuer Bestwert auf diesem Gerät</span>':''}
-    <div class="hero">
-      <div class="l">Dein Souveränitäts-Score</div>
-      <div class="v"><span id="heroV">${shownScore}</span><small> / 100</small></div>
-      <div class="tn">${t.emoji} ${esc(t.name)}</div>
-      <div class="x">${esc(t.text)}</div>
-    </div>
-    <div class="scale">${TIERS.slice().reverse().map(x=>{const hi=TIERS[TIERS.indexOf(x)-1];const max=hi?hi.min-1:100;
-      return `<div class="tier ${x===t?'on':''}" style="${x===t?`border-color:${x.color}`:''}"><b>${x.min}–${max}</b>${x.emoji} ${esc(x.name)}</div>`;}).join('')}</div>
-
-    ${lost.length?`<h2 class="sec">So kommst du auf 100 Punkte</h2>
-      <p style="margin:-4px 0 12px;color:#3a3640">${lost.length} von ${SCEN.length} Entscheidungen haben Punkte gekostet, zusammen <b>${100-sc}</b>. Mit diesen Alternativen wärst du souverän geblieben:</p>`
-      :`<h2 class="sec">Perfekt! 🎯</h2><p style="margin:-4px 0 12px">Alle 10 Entscheidungen waren souverän. Hier siehst du trotzdem, warum.</p>`}
-    <div class="decs">${SCEN.map(s=>{const o=s.opts[G.choices[s.id]],b=bestOpt(s);
-      return `<div class="dec">
-        <div class="top"><div class="tt">${s.emoji} ${esc(s.title)}<small>${esc(s.month)}</small></div><span class="pen ${penCls(o.pen)}">${penTxt(o.pen)}</span></div>
-        <div class="mine">Deine Wahl: <b>${q(o.label)}</b></div>
-        ${o.pen>0?`<div class="better"><b>Besser:</b> ${q(b.label)}<br>${esc(s.best)}</div>`:`<div class="better"><b>✓ Souverän:</b> ${esc(s.best)}</div>`}
-        <div class="acts"><button class="btn small ghost" data-change="${s.id}">↺ Entscheidung ändern</button></div>
-      </div>`;}).join('')}</div>
-
-    <h2 class="sec">Deine Kettenreaktionen</h2>
-    <div class="chain">${EVENTS.map(e=>{const s=scen(e.from),r=e.res[flagOf(e.from)];
-      return `<div class="link"><div class="from"><small>${esc(s.month)} · ${esc(s.title)}</small>${q(s.opts[G.choices[e.from]].label)}</div>
-        <div class="arrow">→</div><div class="to ${r.tone}"><small>${esc(e.month)} · ${esc(e.title)}</small><b>${r.tone==='good'?'✓':r.tone==='mid'?'~':'✗'} ${esc(r.short)}</b></div></div>`;}).join('')}</div>
-
-    <h2 class="sec">Wo deine Daten jetzt liegen</h2>
-    <div class="leakbox"><div class="leaks">${allLeaks().length?allLeaks().map(l=>`<div class="leak">📍 ${esc(l)}</div>`).join(''):'<div class="leak none">Nirgends, wo du es nicht wolltest. 👏</div>'}</div></div>
-
-    <h2 class="sec">Was du mitnehmen kannst</h2>
-    <div class="lessons">
-      <div class="lesson"><h3>01 · Souverän ≠ verweigern</h3><p>Digitale Souveränität heißt nicht, möglichst wenig zu nutzen. Es heißt, Dienste bewusst zu nutzen: Wer die Semestergruppe meidet, ist zwar sicher, aber auch abgehängt.</p></div>
-      <div class="lesson"><h3>02 · Bequemlichkeit zahlt man später</h3><p>„Alle akzeptieren“, „Mit Google anmelden“, „Jeder mit dem Link“ sparen heute Sekunden. Die Rechnung kommt Wochen später: als Paywall, Funkloch oder fremder Zugriff.</p></div>
-      <div class="lesson"><h3>03 · Halte dir Ausgänge offen</h3><p>Export-Funktion, eigene Kopie, eigenes Passwort, gezielte Freigaben: Wer Alternativen hat, kann wechseln, wenn ein Anbieter die Regeln ändert.</p></div>
-    </div>
-    <button class="btn" id="againBtn">↻ Neues Semester starten</button>`;
-
-  // Score hochzählen (auch nach „Entscheidung ändern“ vom alten Wert aus)
-  const from=shownScore,to=sc,t0=performance.now();
-  (function step(tt){const k=Math.min(1,(tt-t0)/1200),e=1-Math.pow(1-k,3);const v=Math.round(from+(to-from)*e);const el=$('heroV');if(el)el.textContent=v;if(k<1)requestAnimationFrame(step);else shownScore=to;})(t0);
-
-  end.querySelectorAll('[data-change]').forEach(b=>b.addEventListener('click',()=>openChange(+b.dataset.change)));
-  $('againBtn').onclick=()=>{end.classList.add('hidden');$('game').classList.remove('hidden');window.scrollTo(0,0);newGame();};
+function logStep(s){ $('log').insertAdjacentHTML('beforeend',`<div class="logitem">${esc(s.month.slice(0,3))}. · ${esc(s.title)}</div>`); }
+function next(){
+  G.i++;
+  if(G.i<steps.length) return render();
+  G.durationSec = Math.round((Date.now()-G.startedAt)/1000);
+  G.profile = profile(G.choices);
+  renderMonths('',true);
+  const wantsSurvey = G.surveyEligible && !G.postRecord;
+  if(wantsSurvey && CFG.surveyBeforeDebrief) renderSurvey(); else renderDebrief();
 }
 
-/* Eine frühere Entscheidung ändern und den alternativen Verlauf sehen */
-function openChange(id){
-  const s=scen(id);
-  $('mbox').innerHTML=`<p class="mono" style="color:var(--muted);font-size:12px">${esc(s.month)} · Situation ${s.id}</p>
-    <h2>${s.emoji} ${esc(s.title)}</h2><p>${esc(s.text)}</p>
-    <div class="opts">${s.opts.map((o,i)=>`<button class="opt ${G.choices[id]===i?'cur':''}" data-i="${i}"><span class="t">${esc(o.label)}</span><span class="pen ${penCls(o.pen)}">${penTxt(o.pen)}</span></button>`).join('')}</div>
-    <div style="margin-top:14px;text-align:right"><button class="btn small ghost" id="closeM">Abbrechen</button></div>`;
-  $('modal').classList.remove('hidden');
-  $('mbox').querySelectorAll('[data-i]').forEach(b=>b.addEventListener('click',()=>{
-    G.choices[id]=+b.dataset.i; $('modal').classList.add('hidden'); renderEnd(false);
-    const el=document.querySelector(`[data-change="${id}"]`); if(el)el.closest('.dec').scrollIntoView({block:'center'});
-  }));
-  $('closeM').onclick=()=>$('modal').classList.add('hidden');
+/* =========================================================================
+   Rückblick (Debriefing)
+   ========================================================================= */
+const level = v => v<34?'wenig Gewicht':v<67?'mittleres Gewicht':'viel Gewicht';
+const arrow = v => v>=2?'▲▲':v===1?'▲':v===0?'–':v===-1?'▼':'▼▼';
+const chips = d => `<div class="chips">${d.map((v,i)=>`<span class="chip ${v>0?'plus':v<0?'minus':''}" title="${DIMS[i].name}">${DIMS[i].name.replace('Digitale ','')} ${arrow(v)}</span>`).join('')}</div>`;
+const TIPS = [
+  {ids:[6,7,9], when:c=>c[6]!==1||c[7]!==2, title:'Inhalte unabhängig vom Anbieter halten',
+   text:'Prüfe vor der Wahl einer App, ob du deine Inhalte in einem bearbeitbaren Format exportieren kannst. Sichere wichtige Dateien zusätzlich an einem zweiten Ort und teste, ob du sie ohne den Dienst öffnen kannst.'},
+  {ids:[2,8], when:c=>c[2]===0||c[8]!==1, title:'Zugänge trennen, Quellen prüfen',
+   text:'Nutze für Studium und Privates getrennte Zugänge und richte Wiederherstellungsoptionen ein. Prüfe wichtige Termine in der offiziellen Quelle, bevor du planst – und teile dann den Link statt der Vermutung.'},
+  {ids:[3,4,5], when:c=>c[3]===0||c[4]===0||c[5]===0, title:'Daten und Freigaben bewusst begrenzen',
+   text:'Gib Bearbeitungsrechte gezielt an Personen statt per offenem Link. Erhebe nur Daten, die du wirklich brauchst, und entferne Personenbezüge, bevor du Inhalte an externe KI-Dienste gibst.'},
+  {ids:[1,10], when:c=>c[1]!==1||c[10]===0, title:'Netzwerkeffekte erkennen',
+   text:'Der Dienst, den alle nutzen, ist oft der bequemste – aber nicht immer der einzige Weg. Schaffe Ausweichmöglichkeiten: eine zweite Kopie, einen zweiten Kanal, eine offizielle Abgabe.'}
+];
+function tips(c){
+  const list = TIPS.filter(t=>t.when(c)).map((t,i)=>({...t,i,w:t.ids.reduce((s,id)=>s+Math.max(0,-dimsOf(scene(id),c[id],c)[2]),0)}))
+    .sort((a,b)=>b.w-a.w||a.i-b.i).slice(0,3);
+  const p = profile(c);
+  if(!list.length) return `<div class="lesson"><h3>Kontrolle mit Augenmaß</h3><p>Du hast fast durchgehend auf Kontrolle gesetzt. Das hat dich unabhängig gemacht – aber auch Zeit gekostet${p[0]<50?' und manchmal Anschluss an die Gruppe':''}. Digitale Souveränität heißt nicht, auf alles zu verzichten, sondern bewusst zu wählen.</p></div>`;
+  return list.map((t,i)=>`<div class="lesson"><h3>${i+1}. ${esc(t.title)}</h3><p>${esc(t.text)}</p></div>`).join('');
 }
-$('modal').addEventListener('click',e=>{if(e.target.id==='modal')$('modal').classList.add('hidden');});
+function renderDebrief(){
+  const c=G.choices, p=G.profile;
+  const order = [...p.keys()].sort((a,b)=>p[b]-p[a]);
+  const surveyPending = G.surveyEligible && !G.postRecord && !G.postSkipped;
+  $('debrief').innerHTML = `<h1>Dein Semester im Rückblick</h1>
+  <p class="lead">Jede Entscheidung hatte Vor- und Nachteile – für das Miteinander im Team, für deinen Alltag und für deine Kontrolle über Daten und Werkzeuge.</p>
+  <section class="card"><h2>Worauf du gesetzt hast</h2>
+    <div class="bars">${DIMS.map((d,i)=>`<div class="bar"><div class="top">${d.name}<span>${level(p[i])}</span></div>
+      <div class="track"><div class="fill" style="width:0;background:${d.color}" data-w="${Math.max(4,p[i])}"></div></div><p>${d.desc}</p></div>`).join('')}</div>
+    <p>Am meisten Gewicht hatte bei dir <b>${DIMS[order[0]].name}</b>, am wenigsten <b>${DIMS[order[2]].name}</b>.</p>
+    <p class="neutral" style="margin-top:8px">Es gibt kein perfektes Profil: Wer überall maximale Kontrolle will, zahlt mit Zeit und manchmal mit Anschluss an die Gruppe. Die Balken sind ein Spielmodell, keine Messung deiner Kompetenz.</p>
+  </section>
+  <section class="card"><h2>Was bedeutet digitale Souveränität?</h2>
+    <p>Digitale Souveränität bedeutet, digitale Technologien informiert, sicher und selbstbestimmt nutzen zu können – nicht nur Apps zu bedienen, sondern ihre Bedingungen und Folgen zu verstehen und sich Handlungsmöglichkeiten zu erhalten.</p>
+    <ul><li><b>Informiert entscheiden:</b> Informationen prüfen, Risiken erkennen, Vor- und Nachteile eines Dienstes abwägen.</li>
+      <li><b>Kontrolle behalten:</b> wissen, wer auf deine Daten zugreift, Berechtigungen verwalten, eigene Inhalte sichern.</li>
+      <li><b>Handlungsfähig bleiben:</b> Dienste wechseln können, wenn sich Preise, Regeln oder Zugänge ändern.</li>
+      <li><b>Teilhabe ermöglichen:</b> mit anderen zusammenarbeiten, ohne unnötige Abhängigkeiten einzugehen.</li></ul>
+    <p><b>Aus deinem Semester:</b> ${c[6]===1?'Als SlideFlow plötzlich Geld verlangte, hattet ihr mit eurer eigenen Datei eine echte Wahl.':'Als SlideFlow plötzlich Geld verlangte, wurde sichtbar, wie viel an einem einzigen Anbieter hing.'} Entscheidend ist nicht der Verzicht auf Dienste, sondern dass du auch unter veränderten Bedingungen selbst entscheiden kannst.</p>
+    <p class="neutral" style="margin-top:8px">Digitale Souveränität ist nicht nur individuelle Verantwortung: Verfügbare Alternativen, faire Bedingungen und offene Standards bestimmen mit, welche Möglichkeiten du überhaupt hast.</p>
+  </section>
+  ${surveyPending&&!CFG.surveyBeforeDebrief?`<div class="note"><b>Fast geschafft:</b> Unten wartet noch die kurze Abschlussbefragung (ca. 2 Minuten). <button class="btn small" id="toSurveyTop" style="margin-left:8px">Zur Befragung ↓</button></div>`:''}
+  <h2 class="sec">Was du mitnehmen kannst</h2>${tips(c)}
+  <h2 class="sec">Deine Entscheidungen</h2>
+  <p class="help" style="margin-bottom:12px">▲ = Vorteil, ▼ = Nachteil für Soziales, Komfort und Souveränität.</p>
+  <div class="decs">${S.map(s=>{ const i=c[s.id]; return `<div class="dec"><div class="tt">${esc(s.title)}<small>${esc(s.month)}</small></div>
+    <div class="mine">Deine Wahl: <b>${esc(s.opts[i].label)}</b></div>${chips(dimsOf(s,i,c))}<div class="refl">${esc(s.opts[i].refl)}</div>
+    <details><summary>Andere Möglichkeiten ansehen</summary>${s.opts.map((o,j)=>j===i?'':`<div class="alt"><b>${esc(o.label)}</b>${chips(dimsOf(s,j,c))}${esc(o.refl)}</div>`).join('')}</details></div>`; }).join('')}</div>
+  <div class="nextrow" style="margin-top:24px">${surveyPending&&!CFG.surveyBeforeDebrief
+    ? '<button class="btn" id="toSurvey">Weiter zur Abschlussbefragung →</button>'
+    : '<button class="btn" id="toThanks">Fertig →</button>'}</div>`;
+  show('debrief');
+  requestAnimationFrame(()=>setTimeout(()=>document.querySelectorAll('.bar .fill').forEach(f=>f.style.width=f.dataset.w+'%'),60));
+  if($('toSurvey')) $('toSurvey').onclick=renderSurvey;
+  if($('toSurveyTop')) $('toSurveyTop').onclick=renderSurvey;
+  if($('toThanks')) $('toThanks').onclick=renderThanks;
+}
 
-/* START */
-(function(){
-  renderMonths('');
-  const best=store.get('dsr_best');
-  if(best!=null)$('recordLine').textContent=`Dein Bestwert auf diesem Gerät: ${best}/100`;
-  $('startBtn').onclick=()=>{$('intro').classList.add('hidden');$('game').classList.remove('hidden');window.scrollTo(0,0);newGame();};
-})();
+/* =========================================================================
+   Abschlussbefragung
+   ========================================================================= */
+function renderSurvey(){
+  $('survey').innerHTML = `<h1>Abschlussbefragung</h1>
+  <form class="eval-form" id="postForm" novalidate>
+    <p class="help">${G.pre?'Bitte beantworte die Fragen vom Anfang noch einmal – so ehrlich wie möglich.':'Du hast die Befragung vor dem Spiel übersprungen. Du kannst trotzdem teilnehmen; ein Vorher-Nachher-Vergleich ist dann nicht möglich.'} Bitte gib keine Namen oder Kontaktdaten an.${CFG.surveyBeforeDebrief?' Danach siehst du deinen Rückblick aufs Semester.':''}</p>
+    ${notConfiguredNote()}
+    ${SELF_Q.map((q,i)=>scale('q'+(i+1),`${i+1}. ${q}`,'sehr schlecht','sehr gut')).join('')}
+    ${scale('q4','4. '+Q4,'trifft gar nicht zu','trifft voll zu')}
+    <fieldset><legend><label for="feedback">5. ${Q5}</label></legend>
+      <textarea id="feedback" name="feedback" maxlength="3000" placeholder="Was war realistisch, was nicht? Welche Situation fehlt? Was würdest du ändern?"></textarea>
+      <p class="help">Freiwillige Angabe</p></fieldset>
+    ${G.pre?'':consentBox('consentPost')}
+    <div class="err" id="postErr" role="alert"></div>
+    <div class="form-actions"><button class="btn" type="submit" id="postSubmit">Befragung abschicken</button>
+      <button class="linkbtn" type="button" id="skipPost">Überspringen</button></div>
+  </form>`;
+  show('survey');
+  $('postForm').onsubmit = async e => {
+    e.preventDefault(); const f=e.currentTarget;
+    if(!f.checkValidity()){ $('postErr').textContent='Bitte beantworte die Fragen 1–4'+(G.pre?'':' und bestätige die Einwilligung')+'.'; f.reportValidity(); return; }
+    const d=new FormData(f); $('postSubmit').disabled=true; $('postSubmit').textContent='Wird verschlüsselt gesendet …';
+    G.postRecord = {...baseRecord('post'), consent:true, hasPre:!!G.pre,
+      q1:+d.get('q1'), q2:+d.get('q2'), q3:+d.get('q3'), q4:+d.get('q4'), feedback:String(d.get('feedback')||'').trim().slice(0,3000),
+      game:{ alex: G.gender, durationSec:G.durationSec, profile:{soz:G.profile[0],kom:G.profile[1],sou:G.profile[2]},
+             choices: S.map(s=>({id:s.id, opt:G.choices[s.id], label:s.opts[G.choices[s.id]].label})) }};
+    const r = await submitRecord(G.postRecord);
+    G.postStatus = r.ok?'ok':(r.reason==='not_configured'?'off':'pending');
+    if(r.ok) store.set('sd_participated',true);
+    afterSurvey();
+  };
+  $('skipPost').onclick = () => { G.postSkipped=true; afterSurvey(); };
+}
+function afterSurvey(){ if(CFG.surveyBeforeDebrief) renderDebrief(); else renderThanks(); }
+
+function renderThanks(){
+  const st = G.postStatus;
+  const msg = st==='ok'?'<div class="ok">✓ Deine Antworten wurden verschlüsselt gespeichert. Vielen Dank fürs Mitmachen!</div>'
+    : st==='pending'?`<div class="note">Deine Antworten konnten gerade nicht gesendet werden (Netzwerk?). Sie sind verschlüsselt auf diesem Gerät gespeichert und werden beim nächsten Öffnen der Seite automatisch erneut gesendet. <button class="btn small ghost" id="retry">Jetzt erneut senden</button> <button class="linkbtn" id="dl">Antworten als Datei sichern</button></div>`
+    : st==='off'?'<div class="note">Die Evaluation ist noch nicht eingerichtet – deine Antworten wurden nicht gespeichert.</div>'
+    : '';
+  $('thanks').innerHTML = `<h1>Danke fürs Spielen!</h1>${msg}
+    <div class="card"><h2>Und jetzt?</h2><p>Probier ruhig ein zweites Semester mit anderen Entscheidungen – die Geschichte verläuft dann anders. (Die Befragung erscheint dabei nicht noch einmal.)</p>
+    <div class="nextrow" style="justify-content:flex-start"><button class="btn" id="again">Neues Semester starten</button>
+    ${G.postRecord||G.postSkipped||!G.surveyEligible?'<button class="btn ghost" id="backDebrief">Zurück zum Rückblick</button>':''}</div></div>`;
+  show('thanks');
+  if($('retry')) $('retry').onclick = async () => { const r=await flushQueue(); if(r.pending===0){ G.postStatus='ok'; store.set('sd_participated',true); } renderThanks(); };
+  if($('dl')) $('dl').onclick = downloadOwnAnswers;
+  if($('backDebrief')) $('backDebrief').onclick = renderDebrief;
+  $('again').onclick = () => { const gender=G.gender; G.replay=true; start({gender, pre:null}); G.surveyEligible=false; };
+}
+
+/* ========================================================================= */
+renderMonths(''); renderIntro();
+if(EVAL_READY && store.get(QKEY,[]).length) flushQueue().then(r=>{ if(r.sent) store.set('sd_participated',true); });
 </script>
 </body>
 </html>

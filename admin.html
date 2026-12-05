@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>Swipe & Decide – Auswertung</title>
+<style>
+:root{--ink:#1d1b22;--muted:#6b6672;--paper:#f5f1e8;--console:#14141b;--neon:#3dff9a}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:system-ui,-apple-system,'Segoe UI',sans-serif;background:var(--paper);color:var(--ink);line-height:1.5}
+header{background:var(--console);color:var(--neon);padding:14px 20px;font-family:ui-monospace,Menlo,monospace;font-weight:600}
+main{max-width:1150px;margin:0 auto;padding:22px 16px 60px}
+h1{font-size:28px;margin:6px 0 10px}h2{font-size:20px;margin:26px 0 10px}
+.card{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:18px;margin:14px 0;box-shadow:3px 3px 0 var(--ink)}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=password],input[type=text],input[type=url]{width:100%;max-width:520px;font:inherit;padding:10px;border:1px solid #999;border-radius:8px}
+.btn{background:var(--console);color:var(--neon);border:0;border-radius:10px;padding:11px 18px;font:600 15px ui-monospace,Menlo,monospace;cursor:pointer;margin:12px 10px 0 0}
+.btn.ghost{background:#fff;color:var(--ink);border:2px solid var(--ink)}
+.btn:disabled{opacity:.5;cursor:wait}
+.help{color:var(--muted);font-size:14px}
+.err{color:#a11d2e;margin-top:8px;font-weight:600}
+.ok{color:#1e6b3c;margin-top:8px;font-weight:600}
+pre,textarea.code{background:#1d1d27;color:#e8e8f0;border-radius:10px;padding:12px;overflow:auto;font:12.5px/1.45 ui-monospace,Menlo,monospace;white-space:pre-wrap;word-break:break-all;width:100%}
+textarea.code{min-height:220px;border:0}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.kpi{background:#fff;border:2px solid var(--ink);border-radius:12px;padding:12px}
+.kpi b{display:block;font-size:30px;font-family:ui-monospace,Menlo,monospace}
+.kpi span{font-size:13px;color:var(--muted)}
+.tw{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;background:#fff}
+th,td{border-bottom:1px solid #ddd;padding:7px 8px;text-align:left;vertical-align:top}
+thead th{background:#f0ece3;position:sticky;top:0}
+td.n{font-variant-numeric:tabular-nums;white-space:nowrap}
+.fb{background:#fff;border-left:4px solid #8a9eb0;padding:8px 12px;margin:8px 0;white-space:pre-wrap}
+.muted{color:var(--muted)}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.warn{background:#fff7df;border:1.5px solid #e8cf86;border-radius:10px;padding:10px 12px;margin:10px 0}
+</style>
+</head>
+<body>
+<header>&gt; swipe &amp; decide · auswertung</header>
+<main id="app"></main>
+<script src="config.js"></script>
+<script>
+'use strict';
+const CFG = window.SD_CONFIG || {};
+const ITER = 600000;
+const $ = id => document.getElementById(id);
+const esc = s => String(s??'').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const enc = s => new TextEncoder().encode(s);
+const b64e = buf => { const b=new Uint8Array(buf); let s=''; for(let i=0;i<b.length;i+=0x8000) s+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000)); return btoa(s); };
+const b64d = str => Uint8Array.from(atob(str), ch=>ch.charCodeAt(0));
+const hex = buf => [...new Uint8Array(buf)].map(x=>x.toString(16).padStart(2,'0')).join('');
+
+/* ---------- Schlüsselableitung ---------- */
+async function pbkdf2(pw, salt, iter){ return crypto.subtle.importKey('raw', enc(pw), 'PBKDF2', false, ['deriveKey','deriveBits']).then(base=>({base,salt,iter})); }
+async function wrapKey(pw, salt, iter){ const {base}=await pbkdf2(pw);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'}, base, {name:'AES-GCM',length:256}, false, ['encrypt','decrypt']); }
+async function readToken(pw, salt, iter){ const {base}=await pbkdf2(pw);
+  return hex(await crypto.subtle.deriveBits({name:'PBKDF2',salt,iterations:iter,hash:'SHA-256'}, base, 256)); }
+
+/* ---------- Ersteinrichtung ---------- */
+function renderSetup(){
+  $('app').innerHTML = `<h1>Ersteinrichtung</h1>
+  <div class="card">
+    <p>Hier erzeugst du <b>im Browser</b> ein Schlüsselpaar für die verschlüsselte Speicherung. Das Passwort verlässt diesen Rechner nie – es wird nirgends gespeichert. <b>Wer es vergisst, kann die Daten nicht mehr entschlüsseln.</b></p>
+    <p class="help" style="margin-top:6px">Empfehlung: eine Passphrase aus mindestens vier zufälligen Wörtern (≥ 16 Zeichen). Teile sie nur im Projektteam, nicht über das Repo.</p>
+    <label for="pw1">Admin-Passwort</label><input id="pw1" type="password" autocomplete="new-password">
+    <label for="pw2">Passwort wiederholen</label><input id="pw2" type="password" autocomplete="new-password">
+    <label for="ep">Web-App-URL des Apps Scripts (…/exec) – kann auch später in config.js ergänzt werden</label>
+    <input id="ep" type="url" placeholder="https://script.google.com/macros/s/…/exec" value="${esc(CFG.endpoint||'')}">
+    <button class="btn" id="gen">Schlüssel erzeugen</button><div id="setupMsg"></div>
+  </div><div id="setupOut"></div>`;
+  $('gen').onclick = async () => {
+    const pw=$('pw1').value, ep=$('ep').value.trim();
+    if(pw.length<12){ $('setupMsg').innerHTML='<p class="err">Bitte mindestens 12 Zeichen verwenden.</p>'; return; }
+    if(pw!==$('pw2').value){ $('setupMsg').innerHTML='<p class="err">Die Passwörter stimmen nicht überein.</p>'; return; }
+    $('gen').disabled=true; $('setupMsg').innerHTML='<p class="help">Erzeuge Schlüssel … (einige Sekunden)</p>';
+    const kp = await crypto.subtle.generateKey({name:'RSA-OAEP',modulusLength:3072,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'}, true, ['encrypt','decrypt']);
+    const spki = await crypto.subtle.exportKey('spki', kp.publicKey);
+    const pkcs8 = await crypto.subtle.exportKey('pkcs8', kp.privateKey);
+    const salt = crypto.getRandomValues(new Uint8Array(16)), iv = crypto.getRandomValues(new Uint8Array(12)), rsalt = crypto.getRandomValues(new Uint8Array(16));
+    const ct = await crypto.subtle.encrypt({name:'AES-GCM',iv}, await wrapKey(pw,salt,ITER), pkcs8);
+    const token = await readToken(pw, rsalt, ITER);
+    const cfg = `// Swipe & Decide – Konfiguration (erzeugt am ${new Date().toLocaleDateString('de-DE')} über admin.html)
+// Öffentlich unbedenklich: enthält nur den öffentlichen Schlüssel und den mit dem
+// Admin-Passwort verschlüsselten privaten Schlüssel.
+window.SD_CONFIG = {
+  endpoint: ${JSON.stringify(ep)},
+  publicKey: ${JSON.stringify(b64e(spki))},
+  adminKey: ${JSON.stringify({salt:b64e(salt),iv:b64e(iv),ct:b64e(ct),iter:ITER})},
+  readSalt: ${JSON.stringify(b64e(rsalt))},
+  studyId: ${JSON.stringify(CFG.studyId||'dt-forschung-ws26')},
+  // false: erst Rückblick, dann Abschlussbefragung · true: erst Befragung, dann Rückblick
+  surveyBeforeDebrief: ${CFG.surveyBeforeDebrief?'true':'false'}
+};
+`;
+    $('setupMsg').innerHTML='<p class="ok">✓ Fertig.</p>';
+    $('setupOut').innerHTML = `<div class="card"><h2 style="margin-top:0">1 · Neue config.js</h2>
+      <p>Ersetze die Datei <code>config.js</code> im Repo durch diesen Inhalt und committe sie.</p>
+      <textarea class="code" id="cfgText" readonly>${esc(cfg)}</textarea>
+      <button class="btn" id="dlCfg">config.js herunterladen</button></div>
+      <div class="card"><h2 style="margin-top:0">2 · Lese-Token für das Apps Script</h2>
+      <p>Trage diesen Wert in <code>Code.gs</code> bei <code>READ_TOKEN</code> ein und stelle eine <b>neue Version</b> der Web-App bereit. Ohne dieses Token liefert das Script keine Daten aus. Das Token ist aus dem Passwort abgeleitet – admin.html berechnet es beim Login automatisch.</p>
+      <pre id="tok">${token}</pre></div>`;
+    $('dlCfg').onclick = () => { const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([cfg],{type:'text/javascript'})); a.download='config.js'; a.click(); };
+  };
+}
+
+/* ---------- Login & Daten laden ---------- */
+let PRIV=null, TOKEN=null, RECORDS=[], SHOW_TEST=false;
+function renderLogin(msg=''){
+  $('app').innerHTML = `<h1>Auswertung</h1>
+  <div class="card"><label for="pw">Admin-Passwort</label><input id="pw" type="password" autocomplete="current-password">
+    <div class="row"><button class="btn" id="login">Entschlüsseln &amp; laden</button><button class="btn ghost" id="ping">Verbindung testen</button></div>
+    <div id="msg">${msg}</div>
+    ${CFG.endpoint?'':'<p class="warn">In config.js ist noch keine <code>endpoint</code>-URL eingetragen.</p>'}
+    <p class="help" style="margin-top:10px">Alles passiert lokal in diesem Browser: Das Passwort entsperrt den privaten Schlüssel, die Antworten werden erst hier entschlüsselt.</p></div>
+  <p class="help"><a href="?setup=1">Ersteinrichtung erneut ausführen</a> (erzeugt neue Schlüssel – alte Daten sind dann nur mit dem alten Passwort + alter config.js lesbar).</p>`;
+  $('pw').onkeydown = e => { if(e.key==='Enter') login(); };
+  $('login').onclick = login;
+  $('ping').onclick = async () => {
+    try{ const r=await fetch(CFG.endpoint+'?action=ping'); const j=await r.json(); $('msg').innerHTML = j.ok?'<p class="ok">✓ Apps Script erreichbar.</p>':'<p class="err">Antwort: '+esc(JSON.stringify(j))+'</p>'; }
+    catch(e){ $('msg').innerHTML='<p class="err">Keine Verbindung: '+esc(e.message)+'</p>'; }
+  };
+}
+async function login(){
+  const pw=$('pw').value; $('login').disabled=true; $('msg').innerHTML='<p class="help">Entsperre Schlüssel …</p>';
+  try{
+    const ak=CFG.adminKey;
+    const pkcs8 = await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(ak.iv)}, await wrapKey(pw,b64d(ak.salt),ak.iter||ITER), b64d(ak.ct));
+    PRIV = await crypto.subtle.importKey('pkcs8', pkcs8, {name:'RSA-OAEP',hash:'SHA-256'}, false, ['decrypt']);
+    TOKEN = await readToken(pw, b64d(CFG.readSalt), ak.iter||ITER);
+  }catch(e){ $('login').disabled=false; $('msg').innerHTML='<p class="err">Falsches Passwort (oder config.js passt nicht).</p>'; return; }
+  await load();
+}
+async function decryptOne(p){
+  const raw = await crypto.subtle.decrypt({name:'RSA-OAEP'}, PRIV, b64d(p.k));
+  const aes = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['decrypt']);
+  const pt = await crypto.subtle.decrypt({name:'AES-GCM',iv:b64d(p.iv)}, aes, b64d(p.ct));
+  return JSON.parse(new TextDecoder().decode(pt));
+}
+async function load(){
+  $('app').innerHTML='<p class="help">Lade Datensätze …</p>';
+  let rows;
+  try{ const r=await fetch(CFG.endpoint+'?action=list&token='+encodeURIComponent(TOKEN)); const j=await r.json();
+    if(!j.ok) throw new Error(j.error==='forbidden'?'Token abgelehnt – READ_TOKEN in Code.gs prüfen und neue Version bereitstellen.':j.error);
+    rows=j.rows; }
+  catch(e){ renderLogin('<p class="err">Laden fehlgeschlagen: '+esc(e.message)+'</p>'); return; }
+  let bad=0; RECORDS=[];
+  for(const row of rows){ try{ const p=typeof row.p==='string'?JSON.parse(row.p):row.p; const rec=await decryptOne(p); rec._serverTs=row.ts; RECORDS.push(rec); }catch(e){ bad++; } }
+  RECORDS.badCount=bad; renderDashboard();
+}
+
+/* ---------- Auswertung ---------- */
+const mean = a => a.length? a.reduce((s,x)=>s+x,0)/a.length : NaN;
+const sd = a => { if(a.length<2) return NaN; const m=mean(a); return Math.sqrt(a.reduce((s,x)=>s+(x-m)**2,0)/(a.length-1)); };
+const f2 = x => Number.isFinite(x)? x.toFixed(2).replace('.',',') : '–';
+const pearson = (x,y) => { if(x.length<3) return NaN; const mx=mean(x),my=mean(y); let a=0,b=0,c=0; for(let i=0;i<x.length;i++){a+=(x[i]-mx)*(y[i]-my);b+=(x[i]-mx)**2;c+=(y[i]-my)**2;} return a/Math.sqrt(b*c); };
+function participants(){
+  const by={};
+  for(const r of RECORDS){ if(!SHOW_TEST && r.test) continue; (by[r.session] ||= {session:r.session, test:!!r.test})[r.type] = r; }
+  return Object.values(by).sort((a,b)=>String((a.pre||a.post).ts).localeCompare(String((b.pre||b.post).ts)));
+}
+const QTXT = ['Q1 Langfristige Auswirkungen einschätzen','Q2 Abhängigkeiten erkennen','Q3 Digitalen Alltag selbstbestimmt gestalten','Q4 Neue Zusammenhänge verstanden'];
+function renderDashboard(){
+  const P = participants(), pre=P.filter(p=>p.pre), post=P.filter(p=>p.post), paired=P.filter(p=>p.pre&&p.post);
+  const nTest = RECORDS.filter(r=>r.test).length;
+  // Vorher/Nachher-Tabelle
+  const qrows = [1,2,3].map(i=>{ const k='q'+i;
+    const a=pre.map(p=>p.pre[k]), b=post.map(p=>p.post[k]), d=paired.map(p=>p.post[k]-p.pre[k]);
+    const dz = mean(d)/sd(d);
+    return `<tr><th>${QTXT[i-1]}</th><td class="n">${f2(mean(a))} (${f2(sd(a))}) · n=${a.length}</td><td class="n">${f2(mean(b))} (${f2(sd(b))}) · n=${b.length}</td>
+      <td class="n">${f2(mean(d))} · n=${d.length}</td><td class="n">${f2(dz)}</td><td class="n">${d.filter(x=>x>0).length} / ${d.filter(x=>x===0).length} / ${d.filter(x=>x<0).length}</td></tr>`; }).join('');
+  const q4 = post.map(p=>p.post.q4);
+  // Selbsteinschätzung vs. Spielverhalten (Hinweis auf Fehleinschätzung)
+  const withGame = paired.filter(p=>p.post.game);
+  const preSelf = withGame.map(p=>(p.pre.q1+p.pre.q2+p.pre.q3)/3), sou = withGame.map(p=>p.post.game.profile.sou);
+  const over = withGame.filter((p,i)=>preSelf[i]>=4 && sou[i]<50).length, under = withGame.filter((p,i)=>preSelf[i]<=2.5 && sou[i]>=50).length;
+  const prof = k => mean(post.filter(p=>p.post.game).map(p=>p.post.game.profile[k]));
+  // Demografie
+  const demoKeys=[['alter','Alter'],['geschlecht','Geschlecht'],['studiengang','Studiengang'],['semester','Fachsemester'],['abschluss','Bildungsabschluss'],['vorwissen','Vorwissen']];
+  const demo = demoKeys.map(([k,l])=>{ const cnt={}; pre.forEach(p=>{const v=p.pre[k]||'–'; cnt[v]=(cnt[v]||0)+1;});
+    return `<tr><th>${l}</th><td>${Object.entries(cnt).sort((a,b)=>b[1]-a[1]).map(([v,n])=>`${esc(v)}: <b>${n}</b>`).join(' · ')||'–'}</td></tr>`; }).join('');
+  const fbs = post.filter(p=>p.post.feedback).map(p=>`<div class="fb">${esc(p.post.feedback)}<div class="muted" style="font-size:12px;margin-top:4px">${esc(p.session.slice(0,8))}</div></div>`).join('') || '<p class="help">Noch kein Freitext-Feedback.</p>';
+
+  $('app').innerHTML = `<h1>Auswertung</h1>
+  <div class="row"><button class="btn" id="csv">CSV exportieren (eine Zeile pro Person)</button><button class="btn ghost" id="json">Rohdaten als JSON</button>
+    <button class="btn ghost" id="reload">Neu laden</button>
+    <label style="font-weight:500;margin:12px 0 0"><input type="checkbox" id="showTest" ${SHOW_TEST?'checked':''}> Testeinträge einbeziehen (${nTest})</label></div>
+  ${RECORDS.badCount?`<p class="warn">${RECORDS.badCount} Datensatz/-sätze konnten nicht entschlüsselt werden (falscher Schlüssel oder manipulierte Zeile).</p>`:''}
+  <h2>Überblick</h2>
+  <div class="kpis"><div class="kpi"><b>${P.length}</b><span>Personen (Sessions)</span></div><div class="kpi"><b>${pre.length}</b><span>Vorher-Befragung</span></div>
+    <div class="kpi"><b>${post.length}</b><span>Nachher-Befragung</span></div><div class="kpi"><b>${paired.length}</b><span>Vorher + Nachher (gepaart)</span></div>
+    <div class="kpi"><b>${pre.length?Math.round((paired.length/pre.length)*100):0}%</b><span>Abschlussquote</span></div></div>
+  <h2>Selbsteinschätzung vorher / nachher</h2>
+  <div class="tw"><table><thead><tr><th>Frage (1–5)</th><th>Vorher M (SD)</th><th>Nachher M (SD)</th><th>Δ gepaart (M)</th><th>dz</th><th>↑ / = / ↓</th></tr></thead><tbody>${qrows}
+  <tr><th>${QTXT[3]}</th><td class="n">–</td><td class="n">${f2(mean(q4))} (${f2(sd(q4))}) · n=${q4.length}</td><td></td><td></td><td></td></tr></tbody></table></div>
+  <p class="help">Δ = Nachher − Vorher, nur Personen mit beiden Befragungen. dz = mittlere Differenz / SD der Differenzen (Effektstärke für gepaarte Daten). Für Signifikanztests (z. B. Wilcoxon-Vorzeichen-Rang) die CSV in R/SPSS/Excel weiterverwenden.</p>
+  <h2>Spielverhalten</h2>
+  <div class="tw"><table><tbody>
+    <tr><th>Mittleres Profil (0–100)</th><td class="n">Soziales ${f2(prof('soz'))} · Komfort ${f2(prof('kom'))} · Souveränität ${f2(prof('sou'))}</td></tr>
+    <tr><th>Korrelation Selbsteinschätzung vorher (Ø Q1–3) ↔ Souveränität im Spiel</th><td class="n">r = ${f2(pearson(preSelf,sou))} · n=${withGame.length}</td></tr>
+    <tr><th>Hohe Selbsteinschätzung (≥ 4) bei niedriger Spiel-Souveränität (&lt; 50)</th><td class="n">${over} von ${withGame.length}</td></tr>
+    <tr><th>Niedrige Selbsteinschätzung (≤ 2,5) bei hoher Spiel-Souveränität (≥ 50)</th><td class="n">${under} von ${withGame.length}</td></tr>
+    <tr><th>Mittlere Spieldauer</th><td class="n">${f2(mean(post.filter(p=>p.post.game).map(p=>p.post.game.durationSec/60)))} min</td></tr>
+  </tbody></table></div>
+  <p class="help">Das Spielprofil ist ein Modellwert, keine validierte Kompetenzmessung – als Hinweis auf Fehleinschätzungen (Selbstbild vs. Verhalten) interpretieren.</p>
+  <h2>Demografie (Vorher-Befragung)</h2><div class="tw"><table><tbody>${demo}</tbody></table></div>
+  <h2>Freitext: Realismus &amp; Verbesserungsvorschläge</h2>${fbs}
+  <h2>Einzeldaten</h2><div class="tw"><table><thead><tr><th>Session</th><th>Alter</th><th>Geschl.</th><th>Studiengang</th><th>Vorher Q1–3</th><th>Nachher Q1–4</th><th>Profil S/K/D</th><th>Test</th></tr></thead><tbody>
+  ${P.map(p=>`<tr><td class="n">${esc(p.session.slice(0,8))}</td><td>${esc(p.pre?.alter||'–')}</td><td>${esc(p.pre?.geschlecht||'–')}</td><td>${esc(p.pre?.studiengang||'–')}</td>
+    <td class="n">${p.pre?[p.pre.q1,p.pre.q2,p.pre.q3].join(' / '):'–'}</td><td class="n">${p.post?[p.post.q1,p.post.q2,p.post.q3,p.post.q4].join(' / '):'–'}</td>
+    <td class="n">${p.post?.game?[p.post.game.profile.soz,p.post.game.profile.kom,p.post.game.profile.sou].join(' / '):'–'}</td><td>${p.test?'ja':''}</td></tr>`).join('')}
+  </tbody></table></div>`;
+  $('csv').onclick = exportCSV; $('json').onclick = () => download('Swipe_Decide_Rohdaten.json', JSON.stringify(RECORDS,null,2), 'application/json');
+  $('reload').onclick = load; $('showTest').onchange = e => { SHOW_TEST=e.target.checked; renderDashboard(); };
+}
+function download(name, text, type){ const a=document.createElement('a'); a.href=URL.createObjectURL(new Blob([text],{type})); a.download=name; document.body.appendChild(a); a.click(); a.remove(); }
+function exportCSV(){
+  const cols=['session','test','vorher_zeit','alter','geschlecht','studiengang','fachsemester','abschluss','vorwissen','vor_q1','vor_q2','vor_q3',
+    'nachher_zeit','nach_q1','nach_q2','nach_q3','nach_q4','feedback','alex','dauer_sek','profil_sozial','profil_komfort','profil_souveraenitaet',
+    ...Array.from({length:10},(_,i)=>'entscheidung_'+(i+1)), ...Array.from({length:10},(_,i)=>'entscheidung_'+(i+1)+'_text')];
+  const safe = v => { let t=String(v??''); if(/^[\s]*[=+@-]/.test(t)) t="'"+t; return '"'+t.replace(/"/g,'""')+'"'; };
+  const lines = participants().map(p=>{ const a=p.pre||{}, b=p.post||{}, gm=b.game||{}, ch=gm.choices||[];
+    return [p.session,p.test?1:0,a.ts,a.alter,a.geschlecht,a.studiengang,a.semester,a.abschluss,a.vorwissen,a.q1,a.q2,a.q3,
+      b.ts,b.q1,b.q2,b.q3,b.q4,b.feedback,gm.alex,gm.durationSec,gm.profile?.soz,gm.profile?.kom,gm.profile?.sou,
+      ...Array.from({length:10},(_,i)=>ch[i]?'ABC'[ch[i].opt]:''), ...Array.from({length:10},(_,i)=>ch[i]?.label||'')].map(safe).join(';'); });
+  download('Swipe_Decide_Evaluation_'+new Date().toISOString().slice(0,10)+'.csv', '﻿'+cols.map(safe).join(';')+'\r\n'+lines.join('\r\n')+'\r\n', 'text/csv;charset=utf-8');
+}
+
+/* ---------- Start ---------- */
+if(!globalThis.crypto?.subtle){ $('app').innerHTML='<p class="err">Dieser Browser unterstützt die Web-Crypto-API nicht (Seite muss über https geöffnet werden).</p>'; }
+else if(!CFG.publicKey || !CFG.adminKey || new URLSearchParams(location.search).has('setup')) renderSetup();
+else renderLogin();
+</script>
+</body>
+</html>
