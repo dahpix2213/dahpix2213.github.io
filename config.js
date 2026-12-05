@@ -1,19 +1,12 @@
-// Swipe & Decide – Konfiguration
-// --------------------------------------------------------------------------
-// Diese Datei ist öffentlich (liegt im GitHub-Repo). Sie enthält KEINE
-// Geheimnisse im Klartext:
-//  - publicKey  : öffentlicher Schlüssel, damit Browser Antworten verschlüsseln
-//  - adminKey   : privater Schlüssel, selbst verschlüsselt mit dem Admin-Passwort
-//  - readSalt   : Salt, aus dem admin.html das Lese-Token für das Apps Script ableitet
-// Erzeugt wird der Inhalt über admin.html -> "Ersteinrichtung" (siehe SETUP.md).
-// Solange publicKey leer ist, läuft das Spiel, speichert aber keine Fragebögen.
+// Swipe & Decide – Konfiguration (erzeugt am 5.12.2026 über admin.html)
+// Öffentlich unbedenklich: enthält nur den öffentlichen Schlüssel und den mit dem
+// Admin-Passwort verschlüsselten privaten Schlüssel.
 window.SD_CONFIG = {
-  endpoint: "",          // URL der Google-Apps-Script-Web-App (…/exec)
-  publicKey: "",
-  adminKey: null,
-  readSalt: "",
+  endpoint: "https://script.google.com/macros/s/AKfycbwS4BRGlvdNeaqgFiJHvU0keUMjgPQjkBZQEKMHuBGuTkwIVwcRpCF7703sxNXF4-UQ/exec",
+  publicKey: "MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEApyM5SwmG9T2KAmcoYuR3UtMvk9O4xlLXyEjVSPfeKiSAldZd71vDkdhz1yjGq2KL0DAXA4uf9GoBn6sIlgHrrENe58hDd1u/DC6UTLMdI80YKtAkMTzm96L5vGQcAO+TQc72ODAxcYH0gVJSi9gL5Sjf1ZrWpKOPZguJTnCfNU/H5o5+nW8lWht6Uj4/8+1Y+/6ip13eTMt8/bh25czjwtLvBKqDCskmF+UwJnD+ntnE/BBTpSIFr9l5kvbCaVO7902tXeigkIaPoEvNWXFTkFowG+FssKWMUeJmj0aiYnqxuXIEiGmr+5+MvWKzu+8VJdmpjawAjY+k6VSPzHOtJsrDAX+bGly3U3oTQ6gZE7cnQDPSaB0a2nohO/zEvnM551apBDzIjLGWTNHmCzHOhxRaDqCwUFe7MIFb6ZXcWWux5ynN5XzdwGmsVYwQH0uIP5psLcXJJJGG0rqjVqYLypIc7QlOBxEg1niQWXmukL3xR0MnHDYE0lPLcIOqWSrtAgMBAAE=",
+  adminKey: {"salt":"qcX+D9+58vMjsdd964oAlA==","iv":"YWW/h40tbJMeMBpG","ct":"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","iter":600000},
+  readSalt: "QGx0Vl+HWraIuT+NXcNVhw==",
   studyId: "dt-forschung-ws26",
-  // false: erst Rückblick (Profil + Erklärung), dann Abschlussbefragung
-  // true : erst Abschlussbefragung, dann Rückblick
+  // false: erst Rückblick, dann Abschlussbefragung · true: erst Befragung, dann Rückblick
   surveyBeforeDebrief: true
 };
